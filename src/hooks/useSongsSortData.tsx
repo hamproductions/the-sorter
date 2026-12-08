@@ -55,7 +55,10 @@ export const useSongsSortData = (
     getSnapshot,
     loadState,
     log,
-    setLog
+    setLog,
+    topLimit,
+    setTopLimit,
+    extendTop
   } = useSorter(
     listToSort.map((l) => l.id),
     options?.storagePrefix ?? 'songs',
@@ -80,7 +83,8 @@ export const useSongsSortData = (
     [songs, resultContext]
   );
   const rankedIds = new Set(state?.arr?.flat());
-  const newSongCount = isEnded ? updateList.filter((song) => !rankedIds.has(song.id)).length : 0;
+  const newSongCount =
+    isEnded && !state?.top ? updateList.filter((song) => !rankedIds.has(song.id)).length : 0;
 
   const isPerformanceMode = !!options?.performanceSongIds?.length;
   const globalRanking = useGlobalRankingSubmission({
@@ -245,6 +249,9 @@ export const useSongsSortData = (
     loadState: timedLoadState,
     globalRanking,
     addNewSongs,
-    newSongCount
+    newSongCount,
+    topLimit,
+    setTopLimit,
+    extendTop
   };
 };

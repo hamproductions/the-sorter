@@ -27,6 +27,7 @@ export interface SortLog {
   sessionId: string;
   initialOrder: (string | number)[];
   choices: string;
+  topLimit?: number;
   context?: SortSessionContext;
   ticket?: { id: string; expiresAt: string };
   ticketRequested?: boolean;

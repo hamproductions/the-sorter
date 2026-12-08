@@ -5,10 +5,12 @@ import type { SortState } from '../utils/sort';
 import {
   step,
   initSort,
-  calculateMaxComparisons,
+  getMaxComparisons,
   estimateComparisonsMade,
+  isAwaitingChoice,
   isSortState
 } from '../utils/sort';
+import { extendTopSort, initTopSort } from '../utils/top-sort';
 import { isSortLog } from '../utils/save-state';
 import { useLocalStorage } from './useLocalStorage';
 import type { SortChoice, SortLog, SortSessionContext } from '~/types/global-ranking';
@@ -38,6 +40,10 @@ export const useSorter = <T extends string | number>(
   const [storedLog, setLog] = useLocalStorage<SortLog>(
     `${statePrefix ? statePrefix + '-' : ''}sort-log`,
     undefined
+  );
+  const [topLimit, setTopLimit] = useLocalStorage<number>(
+    `${statePrefix ? statePrefix + '-' : ''}top-limit`,
+    0
   );
 
   const state = isSortState(storedState) ? (storedState as SortState<T>) : undefined;
@@ -110,7 +116,7 @@ export const useSorter = <T extends string | number>(
         setComparisonsCount(currentCount + 1);
         const nextStep = step(value, currentState);
         setState({ ...nextStep, context: currentState.context ?? logRef.current?.context });
-        if (currentState.mergeState) {
+        if (isAwaitingChoice(currentState)) {
           setLog((l) => (l ? { ...l, choices: l.choices + CHOICES[value] } : l));
         }
       }
@@ -120,12 +126,40 @@ export const useSorter = <T extends string | number>(
 
   const reset = useCallback(() => {
     const initialOrder = shuffle(items);
-    setState({ ...initSort(initialOrder), context });
+    const limit = topLimit ?? 0;
+    setState({
+      ...(limit > 0 ? initTopSort(initialOrder, limit) : initSort(initialOrder)),
+      context
+    });
     setHistory([]);
     setComparisonsCount(1);
-    setLog({ sessionId: createSessionId(), initialOrder, choices: '' });
+    setLog({
+      sessionId: createSessionId(),
+      initialOrder,
+      choices: '',
+      ...(limit > 0 ? { topLimit: limit } : {})
+    });
     setDisplayOrder(null);
-  }, [items, context, setState, setHistory, setComparisonsCount, setLog, setDisplayOrder]);
+  }, [
+    items,
+    context,
+    topLimit,
+    setState,
+    setHistory,
+    setComparisonsCount,
+    setLog,
+    setDisplayOrder
+  ]);
+
+  const extendTop = useCallback(
+    (count: number) => {
+      const currentState = stateRef.current;
+      if (!currentState?.top) return;
+      setHistory([...(historyRef.current ?? []), cloneDeep(currentState)].slice(-50));
+      setState(extendTopSort(currentState, count));
+    },
+    [setHistory, setState]
+  );
 
   const handleUndo = useCallback(() => {
     const currentHistory = historyRef.current;
@@ -135,14 +169,13 @@ export const useSorter = <T extends string | number>(
       setState(previousState);
       setHistory(currentHistory.slice(0, -1));
       setComparisonsCount(Math.max(0, (comparisonsCountRef.current ?? 1) - 1));
-      if (previousState.mergeState) {
+      if (isAwaitingChoice(previousState)) {
         setLog((l) => (l ? { ...l, choices: l.choices.slice(0, -1) } : l));
       }
     }
   }, [setState, setHistory, setComparisonsCount, setLog]);
 
-  const sortedN = state?.arr.length ?? items.length;
-  const maxComparisons = calculateMaxComparisons(sortedN);
+  const maxComparisons = getMaxComparisons(state, items.length);
   const estimatedProgress =
     state && maxComparisons > 0 ? estimateComparisonsMade(state) / maxComparisons : 0;
 
@@ -179,6 +212,9 @@ export const useSorter = <T extends string | number>(
     getSnapshot,
     clear,
     log,
-    setLog
+    setLog,
+    topLimit: topLimit ?? 0,
+    setTopLimit,
+    extendTop
   };
 };

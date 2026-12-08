@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest';
 import { fireEvent } from '@testing-library/react';
 import { render } from '../../__test__/utils';
 import { Page } from '../songs/+Page';
+import type * as SortModule from '../../utils/sort';
 
 // Spy references we can control per test
 const leftFn = vi.fn();
@@ -89,7 +90,8 @@ vi.mock('~/hooks/useHeardleState', () => ({
   })
 }));
 
-vi.mock('../../utils/sort', () => ({
+vi.mock('../../utils/sort', async (importOriginal) => ({
+  ...(await importOriginal<typeof SortModule>()),
   getCurrentItem: () => ({ left: ['song-1'], right: ['song-2'] }),
   getSortItems: () => ['song-1', 'song-2'],
   step: vi.fn()

@@ -12,6 +12,8 @@ import { Switch } from '../../components/ui/switch';
 import { useClipboard } from '~/hooks/useClipboard';
 import { useHydrated } from '~/hooks/useHydrated';
 import { getCurrentItem, getSortItems } from '../../utils/sort';
+import { getUnrankedTopItems } from '../../utils/top-sort';
+import { TopLimitSelect, TopSortSummary } from '~/components/sorter/TopSortControls';
 import { Box, HStack, Stack, Wrap } from 'styled-system/jsx';
 import { Metadata } from '~/components/layout/Metadata';
 import { HasuSongResultsView } from '~/components/results/songs/HasuSongResultsView';
@@ -88,7 +90,10 @@ export function Page() {
     clear,
     isEnded,
     getSnapshot,
-    loadState
+    loadState,
+    topLimit,
+    setTopLimit,
+    extendTop
   } = useHasuSongsSortData();
   const sortCount = state ? getSortItems(state).length : listCount;
   const [showSaveDialog, setShowSaveDialog] = useState(false);
@@ -233,6 +238,7 @@ export function Page() {
                 {t('settings.no_tie_mode')}
               </Switch>
             </Wrap>
+            <TopLimitSelect value={topLimit} onChange={setTopLimit} itemCount={listCount} />
           </>
         )}
         <Text fontSize="sm" fontWeight="bold">
@@ -322,6 +328,13 @@ export function Page() {
                   defaultValue={0}
                 />
               </Stack>
+            )}
+            {state.top && isEnded && (
+              <TopSortSummary
+                limit={state.top.limit}
+                unrankedCount={getUnrankedTopItems(state).length}
+                onExtend={extendTop}
+              />
             )}
             {state.arr && isEnded && (
               <Suspense>
