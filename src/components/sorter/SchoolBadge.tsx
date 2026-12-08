@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import type { BadgeProps } from '../ui/badge';
 import { Badge } from '../ui/badge';
 import { useSeriesData } from '~/hooks/useSeriesData';
@@ -6,7 +7,7 @@ import type { Character } from '~/types';
 import type { Song } from '~/types/songs';
 import { getSeriesName } from '~/utils/names';
 import { getSongColor } from '~/utils/song';
-import { useAbbreviations } from '~/hooks/useAbbreviations';
+import { getNameAbbreviation } from '~/utils/name-abbreviations';
 
 export function SchoolBadge({
   character,
@@ -20,9 +21,9 @@ export function SchoolBadge({
 ) &
   BadgeProps & { abbreviate?: boolean }) {
   const seriesData = useSeriesData();
-  const { short } = useAbbreviations();
+  const { i18n } = useTranslation();
   const seriesName = (name: string) =>
-    (abbreviate && short.name(name)) || getSeriesName(name, locale);
+    (abbreviate && getNameAbbreviation(name, i18n.language)) || getSeriesName(name, locale);
   if (character) {
     const { series, seriesColor } = character;
 

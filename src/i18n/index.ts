@@ -17,14 +17,17 @@ export const resources = {
   }
 };
 
+const languageDetector = new LanguageDetector();
+
 void i18n
-  .use(LanguageDetector)
+  .use(languageDetector)
   // pass the i18n instance to react-i18next.
   .use(initReactI18next)
   // init i18next
   // for all options read: https://www.i18next.com/overview/configuration-options
   .init({
-    lng: undefined,
+    lng: 'en',
+    detection: { caches: [] },
     fallbackLng: 'en',
     debug: import.meta.env.MODE === 'development',
     resources,
@@ -32,6 +35,11 @@ void i18n
       escapeValue: false // not needed for react as it escapes by default
     }
   });
+
+export const applyPreferredLanguage = () => {
+  i18n.on('languageChanged', (lng) => languageDetector.cacheUserLanguage(lng, ['localStorage']));
+  return i18n.changeLanguage();
+};
 
 export type Locale = 'en' | 'ja' | string;
 

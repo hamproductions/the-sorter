@@ -2,11 +2,10 @@ import { toHiragana } from 'wanakana';
 import songData from '../../data/song-abbreviations.json';
 import englishSongData from '../../data/song-abbreviations-en.json';
 import eventData from '../../data/event-abbreviations.json';
-import nameData from '../../data/name-abbreviations.json';
-import schools from '../../data/school.json';
-import series from '../../data/series.json';
-import units from '../../data/units.json';
+import { getNameAbbreviation } from './name-abbreviations';
 import { shortPerformanceLabel } from './performance-label';
+
+export { getNameAbbreviation, nameKey } from './name-abbreviations';
 
 export interface EventAbbreviation {
   name: string;
@@ -18,7 +17,6 @@ export interface EventAbbreviation {
 const songs = songData as Record<string, string[]>;
 const englishSongs = englishSongData as Record<string, string>;
 const events = eventData as Record<string, EventAbbreviation>;
-const names = nameData as Record<string, { ja: string; en?: string }>;
 
 const eventsByName = new Map<string, EventAbbreviation | null>();
 for (const event of Object.values(events)) {
@@ -56,34 +54,6 @@ export const foldText = (text: string) =>
     passRomaji: true,
     convertLongVowelMark: false
   }).replace(/[^\p{L}\p{N}]/gu, '');
-
-export const nameKey = (name: string) => name.normalize('NFKC').replace(/\s/g, '');
-const namesByKey = new Map(Object.entries(names).map(([name, short]) => [nameKey(name), short]));
-
-for (const [name, english] of [
-  ...Object.entries(series),
-  ...Object.entries(schools),
-  ...units.map((unit) => [unit.name, unit.englishName])
-]) {
-  const short = name ? namesByKey.get(nameKey(name)) : undefined;
-  if (short && english && !namesByKey.has(nameKey(english))) {
-    namesByKey.set(nameKey(english), short);
-  }
-}
-
-export const getNameAbbreviation = (
-  name: string,
-  locale: string | undefined
-): string | undefined => {
-  const short = namesByKey.get(nameKey(name))?.[locale === 'en' ? 'en' : 'ja'];
-  const members = name.split('、');
-  if (short || members.length < 2) return short || undefined;
-  const shortMembers = members.map((member) => getNameAbbreviation(member, locale));
-  if (!shortMembers.some(Boolean)) return undefined;
-  return members
-    .map((member, index) => shortMembers[index] ?? member)
-    .join(locale === 'en' ? ', ' : '、');
-};
 
 export const getPerformanceAbbreviation = (label: string, locale: string | undefined) =>
   shortPerformanceLabel(label, locale === 'en' ? 'en' : 'ja', (name) =>

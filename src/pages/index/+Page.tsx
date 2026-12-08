@@ -126,6 +126,8 @@ export function Page() {
   } = useSortData();
   const [showSaveDialog, setShowSaveDialog] = useState(false);
   const [showLoadDialog, setShowLoadDialog] = useState(false);
+  const [loadDialogMounted, setLoadDialogMounted] = useState(false);
+  if (showLoadDialog && !loadDialogMounted) setLoadDialogMounted(true);
   const [showConfirmDialog, setShowConfirmDialog] = useState<{
     type: 'mid-sort' | 'ended' | 'new-session' | 'preview';
     action: 'reset' | 'clear';
@@ -592,19 +594,21 @@ export function Page() {
             if (!open) setShowSaveDialog(false);
           }}
         />
-        <SavedStatesListDialog
-          open={showLoadDialog}
-          lazyMount
-          unmountOnExit
-          saves={saves}
-          onLoad={(id) => {
-            if (loadById(id)) setShowLoadDialog(false);
-          }}
-          onDelete={(id) => removeSave(id)}
-          onOpenChange={({ open }) => {
-            if (!open) setShowLoadDialog(false);
-          }}
-        />
+        {loadDialogMounted && (
+          <SavedStatesListDialog
+            open={showLoadDialog}
+            lazyMount
+            unmountOnExit
+            saves={saves}
+            onLoad={(id) => {
+              if (loadById(id)) setShowLoadDialog(false);
+            }}
+            onDelete={(id) => removeSave(id)}
+            onOpenChange={({ open }) => {
+              if (!open) setShowLoadDialog(false);
+            }}
+          />
+        )}
       </Suspense>
     </>
   );

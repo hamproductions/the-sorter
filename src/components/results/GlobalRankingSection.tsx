@@ -1,10 +1,14 @@
+import { Suspense, lazy } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaEarthAsia } from 'react-icons/fa6';
-import { AgreementPanel } from '../leaderboard/AgreementPanel';
 import { Heading } from '../ui/heading';
 import { GlobalRankingToggle } from './GlobalRankingToggle';
 import type { useGlobalRankingSubmission } from '~/hooks/useGlobalRankingSubmission';
 import { HStack, Stack } from 'styled-system/jsx';
+
+const AgreementPanel = lazy(() =>
+  import('../leaderboard/AgreementPanel').then((m) => ({ default: m.AgreementPanel }))
+);
 
 export function GlobalRankingSection({
   globalRanking,
@@ -42,12 +46,14 @@ export function GlobalRankingSection({
           canRetry={globalRanking.canRetry}
         />
       )}
-      <AgreementPanel
-        kind={globalRanking.sortContext.kind}
-        mode={globalRanking.sortContext.mode}
-        ranking={ranking}
-        submissionId={globalRanking.submissionId}
-      />
+      <Suspense fallback={null}>
+        <AgreementPanel
+          kind={globalRanking.sortContext.kind}
+          mode={globalRanking.sortContext.mode}
+          ranking={ranking}
+          submissionId={globalRanking.submissionId}
+        />
+      </Suspense>
     </Stack>
   );
 }
