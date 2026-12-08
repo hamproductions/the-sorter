@@ -114,6 +114,7 @@ jobs:
           urls: ${{ needs.deploy.outputs.url }}
           budgetPath: ./budget.json
           temporaryPublicStorage: false
+          uploadArtifacts: true
       - name: Running Page Speed Insights
         uses: jakepartusch/psi-action@v1.3
         id: psi
