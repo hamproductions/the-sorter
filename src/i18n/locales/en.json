@@ -39,6 +39,10 @@
     "select_all": "Select All",
     "deselect_all": "Deselect All",
     "no_tie_mode": "No DD Allowed Mode (Hard)",
+    "full_sort": "Rank all",
+    "top_sort": "Just my top",
+    "top_limit": "Top {{count}}",
+    "max_comparisons": "Up to {{count}} picks",
     "heardle_mode": "Heardle Mode",
     "use_abbreviations": "Abbreviate images",
     "generation": {
@@ -125,7 +129,9 @@
     "preview_description": "First {{ count }} items shown",
     "preview_search": "Search...",
     "save": "Save",
-    "load_save": "Load Save"
+    "load_save": "Load Save",
+    "top_summary": "Top {{count}} mode · {{unranked}} left unranked",
+    "rank_more": "Rank {{count}} more"
   },
   "footer": {
     "created_by": "Created by",
