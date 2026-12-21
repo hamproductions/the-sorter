@@ -11,7 +11,8 @@ export function Footer() {
   const formattedDate = new Date(buildInfo.lastUpdated).toLocaleDateString(i18n.language, {
     year: 'numeric',
     month: 'long',
-    day: 'numeric'
+    day: 'numeric',
+    timeZone: 'UTC'
   });
 
   return (
