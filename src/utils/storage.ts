@@ -1,3 +1,4 @@
+import { isOwnKey } from './own-keys';
 const DATABASE = 'the-sorter';
 const STORE = 'sessions';
 const LEGACY = '__legacy__:';
@@ -579,7 +580,9 @@ export const clearAppStorage = async () => {
     });
   }
   try {
-    localStorage.clear();
+    Object.keys(localStorage)
+      .filter((key) => isOwnKey(key) || isDurableKey(key))
+      .forEach((key) => localStorage.removeItem(key));
   } catch (error) {
     failed.add('__clear__');
     notify();

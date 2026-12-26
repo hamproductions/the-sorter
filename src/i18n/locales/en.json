@@ -350,7 +350,8 @@
     "to_fix_it": " to fix it.",
     "copy": "Copy Error Message",
     "reload": "Reload Page",
-    "clear": "Clear Data and Reload Page"
+    "clear": "Clear data…",
+    "clear_confirm": "Delete all saved sorts and reload"
   },
   "common": {
     "loading": "Loading...",

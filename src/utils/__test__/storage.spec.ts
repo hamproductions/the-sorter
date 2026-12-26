@@ -313,6 +313,17 @@ describe('session storage', () => {
     expect(localStorage.getItem('color-mode')).toBeNull();
   });
 
+  it('leaves the records of other apps on the same address alone', async () => {
+    const others = ['llernote-attendance', 'lives-sort-state-history', 'mixdex:v3:prefs'];
+    const storage = await import('../storage');
+    await storage.initializeStorage();
+    for (const key of [...others, 'songs-sort-state', 'sort-timing', 'heardle-mode']) {
+      localStorage.setItem(key, '1');
+    }
+    await storage.clearAppStorage();
+    expect(Object.keys(localStorage).sort()).toEqual([...others].sort());
+  });
+
   it('preserves deletion tombstones if clearing localStorage fails', async () => {
     localStorage.setItem('saved-sort-states', '"legacy"');
     const remove = vi.spyOn(localStorage, 'removeItem').mockImplementation(() => {

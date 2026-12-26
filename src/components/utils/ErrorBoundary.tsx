@@ -13,7 +13,7 @@ import { recoverAssetError } from '~/utils/asset-recovery';
 import { clearAppStorage } from '~/utils/storage';
 class ErrorBoundaryInner extends React.Component<
   WithTranslation & { children: React.ReactNode },
-  { error?: Error; info?: ErrorInfo }
+  { error?: Error; info?: ErrorInfo; confirmClear?: boolean }
 > {
   static contextType = SentryContext;
 
@@ -78,6 +78,7 @@ class ErrorBoundaryInner extends React.Component<
               <Button
                 variant="subtle"
                 onClick={async () => {
+                  if (!this.state.confirmClear) return this.setState({ confirmClear: true });
                   try {
                     await clearAppStorage();
                     window.location.reload();
@@ -85,7 +86,9 @@ class ErrorBoundaryInner extends React.Component<
                 }}
               >
                 <FaTrash />
-                {this.props.t('error_page.clear')}
+                {this.props.t(
+                  this.state.confirmClear ? 'error_page.clear_confirm' : 'error_page.clear'
+                )}
               </Button>
             </Wrap>
           </Stack>
