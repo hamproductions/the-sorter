@@ -1,3 +1,10 @@
+import type { TopSortState } from './top-sort';
+import {
+  calculateMaxTopComparisons,
+  getCurrentTopItem,
+  getUnrankedTopItems,
+  stepTop
+} from './top-sort';
 import type { SortSessionContext } from '~/types/global-ranking';
 
 export interface SortState<I> {
@@ -9,6 +16,7 @@ export interface SortState<I> {
   ties?: I[][];
   preservedOrder?: I[][];
   context?: SortSessionContext;
+  top?: TopSortState<I>;
 }
 interface MergeState<I> {
   start: number;
@@ -45,12 +53,22 @@ export const isSortState = (value: unknown): value is SortState<string | number>
 export const getSortItems = <I>(state: SortState<I>): I[] => [
   ...new Set([
     ...state.arr.flat(),
+    ...getUnrankedTopItems(state),
     ...(state.mergeState?.leftArr?.flat() ?? []),
     ...(state.mergeState?.rightArr?.flat() ?? [])
   ])
 ];
 
+export const isAwaitingChoice = <I>(state: SortState<I>) =>
+  state.top ? state.top.pending !== undefined : !!state.mergeState;
+
+export const getMaxComparisons = <I>(state: SortState<I> | undefined, itemCount: number) =>
+  state?.top
+    ? calculateMaxTopComparisons(getSortItems(state).length, state.top.limit)
+    : calculateMaxComparisons(state?.arr.length ?? itemCount);
+
 export const estimateComparisonsMade = <I>(state: SortState<I>): number => {
+  if (state.top) return state.top.comparisons;
   const { currentSize, leftStart, mergeState, arr } = state;
   const n = arr.length;
   let count = 0;
@@ -250,6 +268,7 @@ export const merge = <I>(state: SortState<I>): SortState<I> => {
 };
 
 export const step = <I>(option: 'left' | 'right' | 'tie', state: SortState<I>): SortState<I> => {
+  if (state.top) return stepTop(option, state);
   const { arr: a, currentSize, leftStart, mergeState } = state;
   const arr = [...a];
   if (!mergeState) return state;
@@ -295,6 +314,7 @@ export const step = <I>(option: 'left' | 'right' | 'tie', state: SortState<I>): 
 };
 
 export const getCurrentItem = <T>(state: SortState<T>) => {
+  if (state.top) return getCurrentTopItem(state);
   if (
     !state.mergeState ||
     state.mergeState.leftArrIdx === undefined ||

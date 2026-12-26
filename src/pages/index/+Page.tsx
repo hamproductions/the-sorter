@@ -17,6 +17,8 @@ import { useData } from '../../hooks/useData';
 import { useSortData } from '../../hooks/useSortData';
 import type { Character } from '../../types';
 import { extendSort, getCurrentItem, getSortItems } from '../../utils/sort';
+import { getUnrankedTopItems } from '../../utils/top-sort';
+import { TopLimitSelect, TopSortSummary } from '~/components/sorter/TopSortControls';
 import { addPresetParams, serializeData } from '~/utils/share';
 import { getCastName, getCharacterSortList, getFullName } from '~/utils/character';
 import { getNextItems } from '~/utils/preloading';
@@ -122,7 +124,10 @@ export function Page() {
     loadResumeState,
     getSnapshot,
     loadState,
-    globalRanking
+    globalRanking,
+    topLimit,
+    setTopLimit,
+    extendTop
   } = useSortData();
   const [showSaveDialog, setShowSaveDialog] = useState(false);
   const [showLoadDialog, setShowLoadDialog] = useState(false);
@@ -151,9 +156,8 @@ export function Page() {
   const sortItems = state ? getSortItems(state) : undefined;
   const sortCount = sortItems?.length ?? listCount;
   const sortItemIds = new Set(sortItems);
-  const newCharacterIds = isEnded
-    ? updateList.filter((c) => !sortItemIds.has(c.id)).map((c) => c.id)
-    : [];
+  const newCharacterIds =
+    isEnded && !state?.top ? updateList.filter((c) => !sortItemIds.has(c.id)).map((c) => c.id) : [];
   const addNewCharacters = () => {
     if (!state || newCharacterIds.length === 0) return;
     loadState({
@@ -330,6 +334,7 @@ export function Page() {
                 {t('settings.no_tie_mode')}
               </Switch>
             </Wrap>
+            <TopLimitSelect value={topLimit} onChange={setTopLimit} itemCount={listCount} />
           </>
         )}
         <Text fontSize="sm" fontWeight="bold">
@@ -454,6 +459,13 @@ export function Page() {
                   />
                 )}
               </Stack>
+            )}
+            {state.top && isEnded && (
+              <TopSortSummary
+                limit={state.top.limit}
+                unrankedCount={getUnrankedTopItems(state).length}
+                onExtend={extendTop}
+              />
             )}
             {state.arr && isEnded && (
               <Suspense>

@@ -1,10 +1,5 @@
 import { appStorage, flushAppStorage } from './storage';
-import {
-  calculateMaxComparisons,
-  estimateComparisonsMade,
-  getSortItems,
-  isSortState
-} from './sort';
+import { getMaxComparisons, estimateComparisonsMade, getSortItems, isSortState } from './sort';
 import type { TFunction } from 'i18next';
 import type { RankingFilter, SortLog } from '~/types/global-ranking';
 import type { SavedSortState, SorterType } from '~/types/save-state';
@@ -171,7 +166,7 @@ export const migrateCurrentSessions = (
     const history = readJson(storage, `${prefix}sort-state-history`);
     const count = readJson(storage, `${prefix}comparisons-count`);
     const log = readJson(storage, `${prefix}sort-log`);
-    const maxComparisons = calculateMaxComparisons(state.arr.length);
+    const maxComparisons = getMaxComparisons(state, state.arr.length);
     const isCompleted = state.status === 'end';
     const itemCount = getSortItems(state).length;
     const storedFilter = filterKey ? readJson(storage, filterKey) : null;

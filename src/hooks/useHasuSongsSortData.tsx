@@ -41,7 +41,10 @@ export const useHasuSongsSortData = () => {
     clear,
     isEnded,
     getSnapshot,
-    loadState
+    loadState,
+    topLimit,
+    setTopLimit,
+    extendTop
   } = useSorter(
     listToSort.map((l) => l.id),
     'hasu-songs'
@@ -115,6 +118,9 @@ export const useHasuSongsSortData = () => {
     clear,
     isEnded,
     getSnapshot,
-    loadState
+    loadState,
+    topLimit,
+    setTopLimit,
+    extendTop
   };
 };

@@ -44,7 +44,10 @@ export const useSortData = () => {
     getSnapshot,
     loadState,
     log,
-    setLog
+    setLog,
+    topLimit,
+    setTopLimit,
+    extendTop
   } = useSorter(
     listToSort.map((l) => l.id),
     undefined,
@@ -160,6 +163,9 @@ export const useSortData = () => {
     loadResumeState,
     getSnapshot,
     loadState,
-    globalRanking
+    globalRanking,
+    topLimit,
+    setTopLimit,
+    extendTop
   };
 };
