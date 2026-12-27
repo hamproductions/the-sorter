@@ -9,6 +9,7 @@ export function Metadata(props: { title?: string; helmet?: boolean }) {
   const description = t('description');
   const siteName = t('site_name');
   const url = 'https://hamproductions.github.io/the-sorter/';
+  const image = `${url}og.jpg`;
   const Wrapper = props.helmet ? Helmet : Fragment;
 
   useEffect(() => {
@@ -35,8 +36,10 @@ export function Metadata(props: { title?: string; helmet?: boolean }) {
 
       <meta data-rh="true" name="version" content={VERSION} />
 
-      {/* <meta property="og:image" content={image} /> */}
-      {/* <meta name="twitter:image:src" content={image} /> */}
+      <meta data-rh="true" property="og:image" content={image} />
+      <meta data-rh="true" property="og:image:width" content="1200" />
+      <meta data-rh="true" property="og:image:height" content="630" />
+      <meta data-rh="true" name="twitter:card" content="summary_large_image" />
     </Wrapper>
   );
 }
