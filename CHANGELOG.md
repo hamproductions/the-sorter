@@ -5,6 +5,31 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+# [2.8.0](https://github.com/hamproductions/the-sorter/compare/v2.7.0...v2.8.0) (2026-12-08)
+
+
+### Bug Fixes
+
+* abbreviate performance labels in short exports ([16faa95](https://github.com/hamproductions/the-sorter/commit/16faa95a1bc4f19690798accbc3bde213b398513))
+* hydrate in the prerendered language and keep song data off the home page ([f845a36](https://github.com/hamproductions/the-sorter/commit/f845a368530c4430e441389003fa704310198bb8)), closes [#418](https://github.com/hamproductions/the-sorter/issues/418)
+* keep full names in JSON exports ([afc3c5b](https://github.com/hamproductions/the-sorter/commit/afc3c5b60f1f14274d507bae03b7343d825d72c7))
+* label matinee shows as Matinee in English short exports ([c38d300](https://github.com/hamproductions/the-sorter/commit/c38d300e0fc49173dbfc2b22e60a3c9480781b28))
+* open and close the setlist actions drawer below the lg breakpoint ([86e7866](https://github.com/hamproductions/the-sorter/commit/86e7866b2cf9dc5b283b8b8248b666efe58cd7d7))
+* preserve ranking update scope and identify popular filters ([6f1c7cd](https://github.com/hamproductions/the-sorter/commit/6f1c7cd1036e4786ffa77610916ba33a988e1749))
+* render React element toasts lazily so the share toast no longer crashes ([25bebc2](https://github.com/hamproductions/the-sorter/commit/25bebc2e4dbb825681babfe4ecfcab867fe02a4d))
+* **results:** close only export settings, show menu separators and keep phone toolbars on two rows ([e8d9aaa](https://github.com/hamproductions/the-sorter/commit/e8d9aaa9c1250411d0a530492ea8870059163ab3))
+* **results:** let the saved results dialog shrink below 384px on phones ([47cc1c7](https://github.com/hamproductions/the-sorter/commit/47cc1c704cd33c7ea7b83600c2ff9cb6543aa20c))
+* **setlist:** show the real URL size in the share limit toast ([55558ce](https://github.com/hamproductions/the-sorter/commit/55558ce05e8e4eacd60a3dede45e614d612eed8e))
+* use English short song names for Japanese titles ([f8916d5](https://github.com/hamproductions/the-sorter/commit/f8916d551267d6a83a26e7de94d6b02978a9d200))
+
+
+### Features
+
+* abbreviated exports and nickname search ([7532a61](https://github.com/hamproductions/the-sorter/commit/7532a61508e6fc3fb3ec1f175d63e5daaa3750f1))
+* add Top N sorting mode ([de1d0fb](https://github.com/hamproductions/the-sorter/commit/de1d0fbbe410eeece252d6ff8e9c6cd6c5db5087))
+* English short names in exports and shared abbreviation data ([da12d3d](https://github.com/hamproductions/the-sorter/commit/da12d3d256dc584a4e9e5e9be3f031b6e0601e89))
+* group exports into split copy and menus with phone-readable ranking images ([9320722](https://github.com/hamproductions/the-sorter/commit/932072247983dc92299471b8c57537ade5018a36))
+
 # [2.7.0](https://github.com/hamproductions/the-sorter/compare/v2.5.0...v2.7.0) (2026-11-20)
 
 

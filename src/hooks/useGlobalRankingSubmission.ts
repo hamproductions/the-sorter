@@ -63,8 +63,10 @@ export const useGlobalRankingSubmission = ({
     setLog((l) => (l && l.sessionId === sessionId && !l.context ? { ...l, context: snapshot } : l));
   }, [isFresh, sessionId, setLog]);
 
+  const isPartial = !!log?.topLimit;
   const needsTicket =
     isGlobalRankingEnabled &&
+    !isPartial &&
     !!log?.context &&
     !log.ticketRequested &&
     log.initialOrder.length >= GLOBAL_RANKING_MIN_ITEMS;
@@ -87,6 +89,7 @@ export const useGlobalRankingSubmission = ({
 
   const shouldSubmit =
     isEnded &&
+    !isPartial &&
     contribute !== false &&
     !log?.optedOut &&
     !!log?.context &&
@@ -181,7 +184,7 @@ export const useGlobalRankingSubmission = ({
       isGlobalRankingEnabled &&
       !!log?.ticket &&
       (!!log.submission || !!log.submissionFailed || !isExpired(log.ticket.expiresAt)),
-    isEnabled: isGlobalRankingEnabled,
+    isEnabled: isGlobalRankingEnabled && !isPartial,
     sortContext: log?.context ?? context,
     submissionId: log?.submission?.id
   };

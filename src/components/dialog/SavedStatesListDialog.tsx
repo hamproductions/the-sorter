@@ -82,6 +82,9 @@ export function SavedStatesListDialog({
                           {[
                             formatDate(save.date),
                             t('dialog.saved_states.items', { count: save.itemCount }),
+                            save.state.top
+                              ? t('settings.top_limit', { count: save.state.top.limit })
+                              : undefined,
                             save.history.length > 0
                               ? t('dialog.saved_states.comparisons', { count: save.history.length })
                               : undefined

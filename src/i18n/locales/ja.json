@@ -39,6 +39,10 @@
     "select_all": "全部を選択する",
     "deselect_all": "クリアする",
     "no_tie_mode": "DD禁止モード",
+    "full_sort": "全部順位付け",
+    "top_sort": "上位だけ順位付け",
+    "top_limit": "トップ{{count}}",
+    "max_comparisons": "最大{{count}}回の選択",
     "heardle_mode": "イントロドンモード",
     "use_abbreviations": "画像を略称にする",
     "artists": "アーティスト",
@@ -125,7 +129,9 @@
     "preview_description": "最初の{{ count }}件を表示",
     "preview_search": "検索...",
     "save": "保存",
-    "load_save": "保存を読み込む"
+    "load_save": "保存を読み込む",
+    "top_summary": "トップ{{count}}モード・残り{{unranked}}件は順位なし",
+    "rank_more": "さらに{{count}}件を順位付け"
   },
   "footer": {
     "created_by": "作者：",

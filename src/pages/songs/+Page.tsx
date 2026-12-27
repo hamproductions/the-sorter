@@ -16,6 +16,8 @@ import { Text } from '../../components/ui/styled/text';
 import { useClipboard } from '~/hooks/useClipboard';
 import { useHydrated } from '~/hooks/useHydrated';
 import { getCurrentItem, getSortItems } from '../../utils/sort';
+import { getUnrankedTopItems } from '../../utils/top-sort';
+import { TopLimitSelect, TopSortSummary } from '~/components/sorter/TopSortControls';
 import { getNextItems } from '~/utils/preloading';
 import { LoadingCharacterFilters } from '~/components/sorter/LoadingCharacterFilters';
 import { Metadata } from '~/components/layout/Metadata';
@@ -168,7 +170,10 @@ export function Page() {
     timingStats,
     getElapsedMs,
     addNewSongs,
-    newSongCount
+    newSongCount,
+    topLimit,
+    setTopLimit,
+    extendTop
   } = useSongsSortData(failedSongIds.size > 0 ? failedSongIds : undefined, {
     disableShortcutsRef,
     performanceSongIds: isPerformanceMode ? performanceSongIds : undefined,
@@ -574,6 +579,7 @@ export function Page() {
                 {t('settings.heardle_mode')}
               </Switch>
             </Wrap>
+            <TopLimitSelect value={topLimit} onChange={setTopLimit} itemCount={listCount} />
           </>
         )}
         <Wrap justifyContent="center" alignItems="center">
@@ -780,6 +786,13 @@ export function Page() {
                 songs={[...listToSort, ...failedSongsForResults]}
                 lang={i18n.language}
                 maxAttempts={maxAttempts}
+              />
+            )}
+            {state.top && isEnded && (
+              <TopSortSummary
+                limit={state.top.limit}
+                unrankedCount={getUnrankedTopItems(state).length}
+                onExtend={extendTop}
               />
             )}
             {state.arr && isEnded && (
