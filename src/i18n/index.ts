@@ -27,7 +27,7 @@ void i18n
   // for all options read: https://www.i18next.com/overview/configuration-options
   .init({
     lng: 'en',
-    detection: { caches: [] },
+    detection: { caches: [], convertDetectedLanguage: (lng) => lng.split('-')[0] },
     fallbackLng: 'en',
     debug: import.meta.env.MODE === 'development',
     resources,
@@ -36,9 +36,9 @@ void i18n
     }
   });
 
-export const applyPreferredLanguage = () => {
+export const applyPreferredLanguage = async () => {
+  await i18n.changeLanguage();
   i18n.on('languageChanged', (lng) => languageDetector.cacheUserLanguage(lng, ['localStorage']));
-  return i18n.changeLanguage();
 };
 
 export type Locale = 'en' | 'ja' | string;
