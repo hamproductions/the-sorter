@@ -28,18 +28,20 @@ type Shared = {
   /** true when the app reads the entry again before each change and listens for `storage` events. */
   live?: boolean
   every?: number
-  /** Names the entry that shows this storage was not cleared since the last sync. One name for each app and collection. */
+  /**
+   * The entry that shows this storage was not cleared since the last sync. One name for each app and collection.
+   * When the app can delete all its data, take a name that goes with it, also in older versions of the app.
+   */
   mark: string
   storage: TextStorage
 }
 
 function markIn({ mark }: Shared, isReadable = () => true, prepare = () => undefined as void) {
-  const name = `personal-sync:${mark}`
   return {
-    check: () => localStorage.getItem(name) !== null && isReadable(),
+    check: () => localStorage.getItem(mark) !== null && isReadable(),
     mark: () => {
       prepare()
-      localStorage.setItem(name, '1')
+      localStorage.setItem(mark, '1')
     }
   }
 }
@@ -163,9 +165,18 @@ export function groupCollection(options: GroupOptions): Collection {
       const decision = decide(read(id))
       if (!decision) return
       const next = 'remove' in decision ? {} : decision.write as Record<string, Json>
-      for (const key of [...(group.local ?? []), ...group.others, group.first]) {
-        const text = key in next ? toText(next[key]) : null
-        if (storage.get(key) !== text) storage.set(key, text)
+      const changed: Array<{ key: string; before: string | null; growth: number }> = []
+      try {
+        for (const key of [...(group.local ?? []), ...group.others, group.first]) {
+          const [before, text] = [storage.get(key), key in next ? toText(next[key]) : null]
+          if (before === text) continue
+          changed.push({ key, before, growth: (before?.length ?? 0) - (text?.length ?? 0) })
+          storage.set(key, text)
+        }
+      } catch (error) {
+        // Entries of two devices must never stand beside each other. What frees space goes back first, so that all of it fits again.
+        for (const { key, before } of changed.sort((left, right) => left.growth - right.growth)) if (storage.get(key) !== before) storage.set(key, before)
+        throw error
       }
       await storage.settled?.()
     },

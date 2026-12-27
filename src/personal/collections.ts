@@ -33,6 +33,9 @@ const storage: TextStorage = {
   settled: flushAppStorage
 };
 
+/** Names under which "Clear data" removes them too, also in versions without the sync. */
+const mark = (name: string) => `${SAVED_STATES_KEY}-synced-${name}`;
+
 const RECORDS = new Set([
   'auto-saved-results',
   'dd-mode',
@@ -106,7 +109,7 @@ const isNewer = (left: Json, right: Json) =>
 export const collections = {
   saves: listCollection({
     key: SAVED_STATES_KEY,
-    mark: 'the-sorter-saves',
+    mark: mark('saves'),
     live: true,
     storage,
     order: isNewer,
@@ -114,7 +117,7 @@ export const collections = {
     title: (save) => (save as SavedSortState).name
   }),
   sessions: groupCollection({
-    mark: 'the-sorter-sessions',
+    mark: mark('sessions'),
     live: true,
     storage,
     groups: Object.fromEntries(
@@ -136,7 +139,7 @@ export const collections = {
     title: (id) => SESSION_TITLES[id]
   }),
   records: entryCollection({
-    mark: 'the-sorter-records',
+    mark: mark('records'),
     live: true,
     storage,
     includes: (key) => RECORDS.has(key),

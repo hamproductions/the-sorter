@@ -131,4 +131,4 @@ export const liveStorage: TextStorage = {
 }
 
 export const localStorageCollection = (options: Omit<EntryOptions, 'storage'>) =>
-  entryCollection({ ...options, storage: options.live ? liveStorage : quietStorage })
+  entryCollection({ ...options, mark: `personal-sync:${options.mark}`, storage: options.live ? liveStorage : quietStorage })
