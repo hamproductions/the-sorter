@@ -301,7 +301,7 @@ describe('session storage', () => {
     expect(await read('sort-state')).toBe('"older database state"');
   });
 
-  it('clears the database and legacy preferences together', async () => {
+  it('clears the database but keeps the shared colour scheme', async () => {
     const storage = await import('../storage');
     await storage.initializeStorage();
     storage.appStorage.setItem('saved-sort-states', '["saved"]');
@@ -310,7 +310,7 @@ describe('session storage', () => {
     await storage.clearAppStorage();
     expect(await read('saved-sort-states')).toBeNull();
     expect(storage.appStorage.getItem('saved-sort-states')).toBeNull();
-    expect(localStorage.getItem('color-mode')).toBeNull();
+    expect(localStorage.getItem('color-mode')).toBe('"dark"');
   });
 
   it('leaves the records of other apps on the same address alone', async () => {

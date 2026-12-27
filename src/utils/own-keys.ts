@@ -1,12 +1,10 @@
 const OWN_KEYS = new Set([
   'auto-saved-results',
-  'color-mode',
   'comparisons-count',
   'dd-mode',
   'existing',
   'filters',
   'hasu-song-filters',
-  'i18nextLng',
   'quota-session',
   'results-display-order',
   'seiyuu-mode',
