@@ -306,6 +306,7 @@
       "auto_name_count_songs_other": "{{count}}曲",
       "auto_saved": "結果を保存済みセッションに保存しました"
     },
+    "sync_account": "アカウントと同期",
     "save_transfer": {
       "export": "エクスポート",
       "export_all": "すべてエクスポート",

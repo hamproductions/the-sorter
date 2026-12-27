@@ -19,6 +19,7 @@ const OWN_PREFIXES = [
   'hasu-songs-',
   'heardle-',
   'perf-songs-',
+  'personal-sync:the-sorter',
   'saved-sort-states',
   'songs-',
   'setlist-',

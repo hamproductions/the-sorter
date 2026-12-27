@@ -1,5 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "ignorePatterns": ["src/lib/personal-sync/**"],
   "categories": {
     "correctness": "error",
     "suspicious": "error",

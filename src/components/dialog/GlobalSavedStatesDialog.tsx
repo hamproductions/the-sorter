@@ -18,6 +18,7 @@ import { SaveImportDialog } from './SaveImportDialog';
 import type { SavedSortState, SorterType } from '~/types/save-state';
 import { SORTER_TYPE_ROUTES } from '~/utils/save-state';
 import { useSaveLoadContext } from '~/context/SaveLoadContext';
+import { AccountButton } from '~/personal/AccountButton';
 
 export interface GlobalSavedStatesDialogProps extends Dialog.RootProps {
   saves: SavedSortState[];
@@ -245,6 +246,7 @@ export function GlobalSavedStatesDialog({
                 >
                   <FaQrcode /> {t('dialog.save_transfer.export_all')}
                 </Button>
+                <AccountButton />
               </Wrap>
               <Tabs.Root defaultValue="all" size="sm">
                 <Tabs.List>

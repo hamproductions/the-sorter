@@ -90,7 +90,11 @@ export const SORTER_TYPE_LABEL_KEYS: Record<SorterType, string> = {
 export const SAVED_STATES_KEY = 'saved-sort-states';
 export const CURRENT_SESSIONS_MIGRATED_KEY = 'saved-sort-states-migrated';
 
-const CURRENT_SESSION_PREFIXES: { prefix: string; sorterType: SorterType; filterKey?: string }[] = [
+export const CURRENT_SESSION_PREFIXES: {
+  prefix: string;
+  sorterType: SorterType;
+  filterKey?: string;
+}[] = [
   { prefix: '', sorterType: 'characters', filterKey: 'filters' },
   { prefix: 'songs-', sorterType: 'songs', filterKey: 'song-filters' },
   { prefix: 'perf-songs-', sorterType: 'songs' },
@@ -111,7 +115,7 @@ export const autoSaveName = (
 ) =>
   `${filterSummary ?? t(SORTER_TYPE_LABEL_KEYS[sorterType])} · ${t(AUTO_NAME_COUNT_KEYS[sorterType], { count: itemCount })}`;
 
-const readJson = (storage: Storage, key: string): unknown => {
+const readJson = (storage: Pick<Storage, 'getItem'>, key: string): unknown => {
   try {
     const value = storage.getItem(key);
     return value ? JSON.parse(value) : null;
@@ -139,68 +143,79 @@ const isSavedSortState = (value: unknown): value is SavedSortState =>
 export const toSavedSortStates = (value: unknown): SavedSortState[] =>
   Array.isArray(value) ? value.filter(isSavedSortState) : [];
 
+type NameFor = (
+  sorterType: SorterType,
+  isCompleted: boolean,
+  details: { itemCount: number; filterSummary?: string }
+) => string;
+type Summarize = (sorterType: SorterType, filter: RankingFilter) => string | undefined;
+
+/** The session a sorter is showing, as an entry for the saved sessions. */
+export const readCurrentSession = (
+  storage: Pick<Storage, 'getItem'>,
+  prefix: string,
+  nameFor: NameFor,
+  summarize?: Summarize
+): SavedSortState | undefined => {
+  const session = CURRENT_SESSION_PREFIXES.find((entry) => entry.prefix === prefix);
+  const state = readJson(storage, `${prefix}sort-state`);
+  if (!session || !isSortState(state) || state.arr.length === 0) return undefined;
+  const { sorterType, filterKey } = session;
+  const performanceMeta =
+    prefix === 'perf-songs-'
+      ? (readJson(storage, 'perf-songs-meta') as PerformanceSortMeta | undefined)
+      : undefined;
+  const history = readJson(storage, `${prefix}sort-state-history`);
+  const count = readJson(storage, `${prefix}comparisons-count`);
+  const log = readJson(storage, `${prefix}sort-log`);
+  const maxComparisons = calculateMaxComparisons(state.arr.length);
+  const isCompleted = state.status === 'end';
+  const itemCount = getSortItems(state).length;
+  const storedFilter = filterKey ? readJson(storage, filterKey) : null;
+  const filter = isSortLog(log)
+    ? log.context?.filter
+    : storedFilter && typeof storedFilter === 'object'
+      ? (storedFilter as RankingFilter)
+      : undefined;
+  const filterSummary = filter ? summarize?.(sorterType, filter) : undefined;
+  return createSavedSortState({
+    name: nameFor(sorterType, isCompleted, { itemCount, filterSummary }),
+    sorterType,
+    state,
+    history: Array.isArray(history) && history.every(isSortState) ? history : [],
+    comparisonsCount: typeof count === 'number' ? count : estimateComparisonsMade(state),
+    itemCount,
+    filterSummary,
+    performanceMeta,
+    progress: isCompleted
+      ? 1
+      : maxComparisons > 0
+        ? Math.max(0, Math.min(1, estimateComparisonsMade(state) / maxComparisons))
+        : 0,
+    log: isSortLog(log) ? log : undefined,
+    isSeiyuu: sorterType === 'characters' ? readJson(storage, 'seiyuu-mode') === true : undefined
+  });
+};
+
 export const migrateCurrentSessions = (
   storage: Storage,
-  nameFor: (
-    sorterType: SorterType,
-    isCompleted: boolean,
-    details: { itemCount: number; filterSummary?: string }
-  ) => string,
-  summarize?: (sorterType: SorterType, filter: RankingFilter) => string | undefined
+  nameFor: NameFor,
+  summarize?: Summarize
 ) => {
   if (storage.getItem(CURRENT_SESSIONS_MIGRATED_KEY)) return;
   const saves = toSavedSortStates(readJson(storage, SAVED_STATES_KEY));
-  const migrated = CURRENT_SESSION_PREFIXES.flatMap(({ prefix, sorterType, filterKey }) => {
-    const state = readJson(storage, `${prefix}sort-state`);
-    if (!isSortState(state) || state.arr.length === 0) return [];
-    const performanceMeta =
-      prefix === 'perf-songs-'
-        ? (readJson(storage, 'perf-songs-meta') as PerformanceSortMeta | undefined)
-        : undefined;
-    const serialized = JSON.stringify(state);
-    if (
-      saves.some(
-        (s) =>
-          s.sorterType === sorterType &&
-          JSON.stringify(s.state) === serialized &&
-          JSON.stringify(s.performanceMeta ?? null) === JSON.stringify(performanceMeta ?? null)
-      )
-    ) {
-      return [];
-    }
-    const history = readJson(storage, `${prefix}sort-state-history`);
-    const count = readJson(storage, `${prefix}comparisons-count`);
-    const log = readJson(storage, `${prefix}sort-log`);
-    const maxComparisons = calculateMaxComparisons(state.arr.length);
-    const isCompleted = state.status === 'end';
-    const itemCount = getSortItems(state).length;
-    const storedFilter = filterKey ? readJson(storage, filterKey) : null;
-    const filter = isSortLog(log)
-      ? log.context?.filter
-      : storedFilter && typeof storedFilter === 'object'
-        ? (storedFilter as RankingFilter)
-        : undefined;
-    const filterSummary = filter ? summarize?.(sorterType, filter) : undefined;
-    return [
-      createSavedSortState({
-        name: nameFor(sorterType, isCompleted, { itemCount, filterSummary }),
-        sorterType,
-        state,
-        history: Array.isArray(history) && history.every(isSortState) ? history : [],
-        comparisonsCount: typeof count === 'number' ? count : estimateComparisonsMade(state),
-        itemCount,
-        filterSummary,
-        performanceMeta,
-        progress: isCompleted
-          ? 1
-          : maxComparisons > 0
-            ? Math.max(0, Math.min(1, estimateComparisonsMade(state) / maxComparisons))
-            : 0,
-        log: isSortLog(log) ? log : undefined,
-        isSeiyuu:
-          sorterType === 'characters' ? readJson(storage, 'seiyuu-mode') === true : undefined
-      })
-    ];
+  const migrated = CURRENT_SESSION_PREFIXES.flatMap(({ prefix }) => {
+    const current = readCurrentSession(storage, prefix, nameFor, summarize);
+    if (!current) return [];
+    const serialized = JSON.stringify(current.state);
+    const isSaved = saves.some(
+      (s) =>
+        s.sorterType === current.sorterType &&
+        JSON.stringify(s.state) === serialized &&
+        JSON.stringify(s.performanceMeta ?? null) ===
+          JSON.stringify(current.performanceMeta ?? null)
+    );
+    return isSaved ? [] : [current];
   });
   if (migrated.length > 0) {
     storage.setItem(SAVED_STATES_KEY, JSON.stringify([...migrated, ...saves]));

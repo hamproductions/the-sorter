@@ -288,6 +288,7 @@
       "auto_name_count_songs_other": "{{count}} songs",
       "auto_saved": "Result saved to Saved Sessions"
     },
+    "sync_account": "Sync with my account",
     "save_transfer": {
       "export": "Export",
       "export_all": "Export all",
