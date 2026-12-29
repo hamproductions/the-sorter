@@ -11,7 +11,7 @@ import { HasuSongGridView } from './HasuSongGridView';
 import { HasuSongTierList } from './HasuSongTierList';
 import { Tabs } from '~/components/ui/tabs';
 import { Box, Stack } from 'styled-system/jsx';
-import { Heading } from '~/components/ui/heading';
+import { ResultsHeading } from '~/components/sorter/FocusHandOver';
 import { useToaster } from '~/context/ToasterContext';
 import { useLocalStorage } from '~/hooks/useLocalStorage';
 import type { WithRank } from '~/types';
@@ -215,9 +215,7 @@ export function HasuSongResultsView({
   return (
     <>
       <Stack alignItems="center" w="full" textAlign="center">
-        <Heading fontSize="2xl" fontWeight="bold">
-          {t('results.sort_results')}
-        </Heading>
+        <ResultsHeading>{t('results.sort_results')}</ResultsHeading>
         <ExportActions
           copy={[
             {

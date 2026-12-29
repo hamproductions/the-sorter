@@ -164,6 +164,28 @@ describe('Home Page', () => {
       expect(await findAllByText('1', { ignore: IGNORE_SAVED_COUNT })).toHaveLength(1);
     });
 
+    it.each([
+      ['Enter on the names moves on to the ranking', true],
+      ['the arrow keys leave the focus where it was', false]
+    ])('keyboard position after the last choice: %s', async (_label, isPicking) => {
+      const [container, user] = await render(<Page />);
+      const { findByText, findByRole, queryAllByRole, queryByText } = container;
+      await selectPreset(container, user, 'Cerise Bouquet');
+      await user.click(await findByText('Start', {}, {}));
+      await findByText('Tie');
+
+      for (let i = 0; i < 10 && !queryByText('Sort Results'); i++) {
+        const before = container.container.textContent;
+        if (isPicking) queryAllByRole('button', { name: /^Pick / })[0].focus();
+        await user.keyboard(isPicking ? '{Enter}' : '[ArrowLeft]');
+        await rtlWaitFor(() => expect(container.container.textContent).not.toBe(before));
+      }
+
+      const heading = await findByRole('heading', { name: 'Sort Results' });
+      if (isPicking) await rtlWaitFor(() => expect(heading).toHaveFocus());
+      else expect(heading).not.toHaveFocus();
+    });
+
     it('Sort with Ties', async () => {
       const [container, user] = await render(<Page />);
       const { findByText, findAllByText, queryByText } = container;

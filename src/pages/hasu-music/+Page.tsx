@@ -22,6 +22,7 @@ import { useSortSaves } from '~/hooks/useSortSaves';
 import { getPicUrl } from '~/utils/assets';
 import { getNextItems } from '~/utils/preloading';
 import { HasuSongCard } from '~/components/sorter/HasuSongCard';
+import { LeavingFocus } from '~/components/sorter/FocusHandOver';
 import { NextPair } from '~/components/sorter/PickName';
 import { isValidSongFilter } from '~/utils/hasu-song-filter';
 import type { HasuSongFilterType } from '~/components/sorter/HasuSongFilters';
@@ -271,6 +272,7 @@ export function Page() {
           <Stack alignItems="center" w="full">
             {state.status !== 'end' && (
               <Stack w="full" h={{ base: '100vh', md: 'auto' }} p="4">
+                <LeavingFocus />
                 <Stack flex="1" alignItems="center" w="full">
                   {currentLeft && currentRight && (
                     <HStack

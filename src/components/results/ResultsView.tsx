@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom';
 import { FaCopy, FaDownload, FaPencil, FaXTwitter } from 'react-icons/fa6';
 
 import { useTranslation } from 'react-i18next';
-import { Heading } from '../ui/heading';
+import { ResultsHeading } from '../sorter/FocusHandOver';
 
 import { Tabs } from '../ui/tabs';
 import { Text } from '../ui/text';
@@ -208,9 +208,7 @@ export function ResultsView({
   return (
     <>
       <Stack alignItems="center" w="full" textAlign="center">
-        <Heading fontSize="2xl" fontWeight="bold">
-          {displayTitle || t('results.sort_results')}
-        </Heading>
+        <ResultsHeading>{displayTitle || t('results.sort_results')}</ResultsHeading>
         {displayDescription && <Text>{displayDescription}</Text>}
         {(!readOnly || allowExport) && (
           <ExportActions

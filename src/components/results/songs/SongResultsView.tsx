@@ -8,6 +8,7 @@ import { uniq } from 'lodash-es';
 import { SongRankingTable } from './SongRankingTable';
 import { Tabs } from '~/components/ui/tabs';
 import { Box, HStack, Stack } from 'styled-system/jsx';
+import { ResultsHeading } from '~/components/sorter/FocusHandOver';
 import { Heading } from '~/components/ui/heading';
 import { useToaster } from '~/context/ToasterContext';
 import { useLocalStorage } from '~/hooks/useLocalStorage';
@@ -242,9 +243,7 @@ export function SongResultsView({
   return (
     <>
       <Stack alignItems="center" w="full" textAlign="center">
-        <Heading fontSize="2xl" fontWeight="bold">
-          {t('results.sort_results')}
-        </Heading>
+        <ResultsHeading>{t('results.sort_results')}</ResultsHeading>
         {performanceMeta && <Text fontWeight="bold">{effectiveTitlePrefix}</Text>}
 
         {timingStats && <SongSortTimeStats stats={timingStats} />}

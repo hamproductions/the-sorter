@@ -5,6 +5,7 @@ import { FaShare } from 'react-icons/fa6';
 import type { ShareDisplayData } from '../../components/results/ResultsView';
 import { CharacterCard } from '../../components/sorter/CharacterCard';
 import { ComparisonInfo } from '../../components/sorter/ComparisonInfo';
+import { LeavingFocus } from '../../components/sorter/FocusHandOver';
 import { KeyboardShortcuts } from '../../components/sorter/KeyboardShortcuts';
 import { NextPair } from '../../components/sorter/PickName';
 import { Button } from '../../components/ui/button';
@@ -395,6 +396,7 @@ export function Page() {
           <Stack alignItems="center" w="full">
             {state.status !== 'end' && (
               <Stack w="full" h={{ base: '100vh', md: 'auto' }} p="4">
+                <LeavingFocus />
                 <Stack flex="1" alignItems="center" w="full">
                   {currentLeft && currentRight && (
                     <HStack

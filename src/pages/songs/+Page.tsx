@@ -26,6 +26,7 @@ import { GlobalRankingSection } from '~/components/results/GlobalRankingSection'
 import { GlobalRankingToggle } from '~/components/results/GlobalRankingToggle';
 import { Box, HStack, Stack, Wrap } from 'styled-system/jsx';
 import { SongCard } from '~/components/sorter/SongCard';
+import { LeavingFocus } from '~/components/sorter/FocusHandOver';
 import { NextPair } from '~/components/sorter/PickName';
 import { useSongsSortData } from '~/hooks/useSongsSortData';
 import { useHeardleState } from '~/hooks/useHeardleState';
@@ -655,6 +656,7 @@ export function Page() {
           <Stack alignItems="center" w="full">
             {state.status !== 'end' && (
               <Stack w="full" minH={{ base: '100vh', md: 'auto' }} p="4">
+                <LeavingFocus />
                 <Stack flex="1" alignItems="center" w="full">
                   {currentLeft && currentRight && (
                     <HStack
