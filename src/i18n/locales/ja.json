@@ -29,8 +29,8 @@
     "leaderboard": "みんなのランキング"
   },
   "settings": {
-    "sort_count": "{{ count }}人でソート開始",
-    "song_sort_count": "{{ count }}曲でソート開始",
+    "sort_count": "ソート対象：{{ count }}人",
+    "song_sort_count": "ソート対象：{{ count }}曲",
     "seiyuu": "声優モード",
     "share": "設定を共有",
     "series": "シリーズ",
@@ -384,7 +384,7 @@
     "moveUp": "上へ移動",
     "new": "新規",
     "score": "採点",
-    "set": "自由に入力"
+    "set": "入力した内容を使う"
   },
   "setlistPrediction": {
     "title": "セットリスト予想",
