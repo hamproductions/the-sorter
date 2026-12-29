@@ -6,6 +6,11 @@ import seriesInfo from '../../../data/series-info.json';
 const validSeriesIds = new Set(seriesInfo.map((s) => Number(s.id)));
 const artistIds = new Set(artistsInfo.map((a) => a.id));
 
+const audioFile = (url: string) => {
+  const path = new URL(url).pathname.split('/revision')[0];
+  return decodeURIComponent(path.split('/').at(-1) ?? '').replaceAll('_', ' ');
+};
+
 describe('Song Data Integrity', () => {
   it('has no duplicate song ids', () => {
     const ids = songInfo.map((s) => s.id);
@@ -131,11 +136,6 @@ describe('Artist Data Integrity', () => {
 describe('Heardle Audio Coverage', () => {
   const songsWithAudio = songInfo.filter((s) => (s as any).wikiAudioUrl);
   const songsWithoutAudio = songInfo.filter((s) => !(s as any).wikiAudioUrl);
-
-  const audioFile = (url: string) => {
-    const path = new URL(url).pathname.split('/revision')[0];
-    return decodeURIComponent(path.split('/').at(-1) ?? '').replaceAll('_', ' ');
-  };
 
   it('uses distinct recordings and excludes disc dramas and instrumentals', () => {
     const files = new Map<string, string>();
