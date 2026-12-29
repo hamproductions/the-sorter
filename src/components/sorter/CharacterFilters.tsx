@@ -12,6 +12,7 @@ import units from '../../../data/units.json';
 
 import { HStack, Stack, Wrap } from 'styled-system/jsx';
 import { getSchoolName, getSeriesName, getUnitName } from '~/utils/names';
+import { readPresetFilter } from '~/utils/preset';
 
 export interface FilterType {
   series?: string[];
@@ -56,16 +57,7 @@ export function CharacterFilters({
   };
 
   const initFilters = useCallback(() => {
-    const params = new URLSearchParams(location.search);
-    const urlSeries = params.getAll('series');
-    const urlSchool = params.getAll('school');
-    const urlUnits = params.getAll('units');
-
-    setFilters({
-      series: urlSeries.filter((s) => DATA.series.includes(s)),
-      school: urlSchool.filter((s) => DATA.school.includes(s)),
-      units: urlUnits.filter((unitId) => units?.some((s) => s.id === unitId))
-    });
+    setFilters(readPresetFilter(new URLSearchParams(location.search)));
   }, [setFilters]);
 
   useEffect(() => {

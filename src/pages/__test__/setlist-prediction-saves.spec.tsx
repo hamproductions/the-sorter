@@ -10,6 +10,7 @@ const page = vi.hoisted(() => ({
   addSong: (_songId: string, _title: string) => {},
   createNew: (_options: NewOptions) => {},
   load: (_prediction: SetlistPrediction) => {},
+  remove: (_id: string) => {},
   offered: [] as SetlistPrediction[]
 }));
 
@@ -44,11 +45,14 @@ vi.mock('~/components/setlist-prediction/builder/NewPredictionDialog', () => ({
 }));
 vi.mock('~/components/setlist-prediction/builder/LoadPredictionDialog', () => ({
   LoadPredictionDialog: ({
-    onSelectLoadPrediction
+    onSelectLoadPrediction,
+    onDeletePrediction
   }: {
     onSelectLoadPrediction: typeof page.load;
+    onDeletePrediction: typeof page.remove;
   }) => {
     page.load = onSelectLoadPrediction;
+    page.remove = onDeletePrediction;
     page.offered = usePredictionStorage().predictions;
     return null;
   }
@@ -147,5 +151,13 @@ describe('setlist builder', () => {
     await act(async () => page.load(page.offered.find((prediction) => prediction.id === 'a')!));
     await add('3');
     expect(summary()).toEqual(['A: 1,2,3', 'B: 7']);
+  });
+
+  it('a prediction started in this visit stays deleted', async () => {
+    await open('A');
+    await add('1');
+    await act(async () => page.remove(saved()[0].id));
+    await add('2');
+    expect(summary()).toEqual([]);
   });
 });

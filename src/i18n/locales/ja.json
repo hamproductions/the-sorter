@@ -114,6 +114,8 @@
     "tie": "引き分け",
     "undo": "やり直し",
     "keyboard_shortcuts": "キーボードショートカット",
+    "pick": "{{name}}を選ぶ",
+    "next_pair": "{{left}}、または{{right}}",
     "pick_left": "左を選択する",
     "pick_right": "右を選択する",
     "comparison_no": "第{{ count }}回目",

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Text } from '../ui/text';
 import { CharacterIcon } from './CharacterIcon';
+import { PickName } from './PickName';
 import { SchoolBadge } from './SchoolBadge';
 import type { StackProps } from 'styled-system/jsx';
 import { Center, Stack, styled } from 'styled-system/jsx';
@@ -74,9 +75,10 @@ export function CharacterCard({
           />
         </Center>
       </Stack>
-      <Text layerStyle="textStroke" color="var(--color)" fontSize="2xl" fontWeight="bold">
-        {isSeiyuu ? getCastName(character.casts[0], lang) : getFullName(character, lang)}
-      </Text>
+      <PickName
+        name={isSeiyuu ? getCastName(character.casts[0], lang) : getFullName(character, lang)}
+        canPick={!!rest.onClick}
+      />
       {isSeiyuu ? (
         <Text fontSize="xs">{getFullName(character, lang)}</Text>
       ) : (

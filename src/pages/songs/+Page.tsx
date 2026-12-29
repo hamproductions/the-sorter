@@ -26,6 +26,7 @@ import { GlobalRankingSection } from '~/components/results/GlobalRankingSection'
 import { GlobalRankingToggle } from '~/components/results/GlobalRankingToggle';
 import { Box, HStack, Stack, Wrap } from 'styled-system/jsx';
 import { SongCard } from '~/components/sorter/SongCard';
+import { NextPair } from '~/components/sorter/PickName';
 import { useSongsSortData } from '~/hooks/useSongsSortData';
 import { useHeardleState } from '~/hooks/useHeardleState';
 import { useSortSaves } from '~/hooks/useSortSaves';
@@ -311,6 +312,11 @@ export function Page() {
   const eitherFailed = heardleMode && (isLeftFailed || isRightFailed);
   const bothRevealed = !heardleMode || (isLeftRevealed && isRightRevealed && !eitherFailed);
   disableShortcutsRef.current = heardleMode && !bothRevealed;
+  // In the quiz the names would give the answer away
+  const nameOf = (song?: Song) =>
+    song && !isEnded && bothRevealed
+      ? getSongName(song.name, song.englishName, i18n.language)
+      : undefined;
 
   // Auto-skip future comparisons involving previously-failed songs
   const prevCompRef = useRef<string | null>(null);
@@ -452,6 +458,19 @@ export function Page() {
 
   const isSorting = !!state;
 
+  // Songs missed in the last quiz are left out of the list until they are forgotten, so the start waits for that.
+  const [isStartPending, setIsStartPending] = useState(false);
+  useEffect(() => {
+    if (!isStartPending || failedSongIds.size > 0) return;
+    setIsStartPending(false);
+    init();
+  }, [isStartPending, failedSongIds, init]);
+  const startFresh = () => {
+    clearAllHeardleState();
+    prevCompRef.current = null;
+    setIsStartPending(true);
+  };
+
   const handleStart = () => {
     if (isSorting) {
       setShowConfirmDialog({
@@ -459,10 +478,7 @@ export function Page() {
         action: 'reset'
       });
     } else {
-      // Reset Heardle session state when starting new sort
-      clearAllHeardleState();
-      prevCompRef.current = null;
-      init();
+      startFresh();
     }
   };
 
@@ -634,6 +650,7 @@ export function Page() {
             </Text>
           </Stack>
         )}
+        <NextPair left={nameOf(currentLeft)} right={nameOf(currentRight)} />
         {state && (
           <Stack alignItems="center" w="full">
             {state.status !== 'end' && (
@@ -811,13 +828,12 @@ export function Page() {
           lazyMount
           unmountOnExit
           onConfirm={() => {
-            // Reset Heardle session when confirming dialog action
-            clearAllHeardleState();
-            prevCompRef.current = null;
             if (showConfirmDialog?.action === 'clear') {
+              clearAllHeardleState();
+              prevCompRef.current = null;
               clear();
             } else {
-              init();
+              startFresh();
             }
             setShowConfirmDialog(undefined);
           }}
@@ -887,13 +903,12 @@ export function Page() {
           lazyMount
           unmountOnExit
           onConfirm={() => {
-            // Reset Heardle session when confirming dialog action
-            clearAllHeardleState();
-            prevCompRef.current = null;
             if (showConfirmDialog?.action === 'clear') {
+              clearAllHeardleState();
+              prevCompRef.current = null;
               clear();
             } else {
-              init();
+              startFresh();
             }
             setShowConfirmDialog(undefined);
           }}

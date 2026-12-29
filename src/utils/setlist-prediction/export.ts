@@ -211,6 +211,8 @@ export function exportAsMarkdown(prediction: SetlistPrediction, performance?: Pe
 
 // ==================== CSV Export ====================
 
+const quoted = (text: string) => `"${text.replaceAll('"', '""')}"`;
+
 export function exportAsCSV(prediction: SetlistPrediction): string {
   const lines: string[] = [];
 
@@ -229,7 +231,7 @@ export function exportAsCSV(prediction: SetlistPrediction): string {
       : item.title;
     const remarks = item.remarks || '';
 
-    lines.push(`${position},"${type}","${songId}","${title}","${remarks}"`);
+    lines.push([position, ...[type, songId, title, remarks].map(quoted)].join(','));
   }
 
   return lines.join('\n');

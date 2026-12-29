@@ -26,7 +26,7 @@ export function validatePrediction(prediction: SetlistPrediction): ValidationRes
     errors.push('Prediction ID is required');
   }
 
-  if (!prediction.performanceId) {
+  if (!prediction.performanceId && !prediction.customPerformance) {
     errors.push('Performance ID is required');
   }
 

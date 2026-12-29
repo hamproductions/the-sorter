@@ -44,6 +44,18 @@ describe('calculateScore', () => {
     expect(score.breakdown).toMatchObject({ exactMatches: 2, closeMatches: 2, presentMatches: 0 });
   });
 
+  it('counts an encore line as the encore part', () => {
+    const actual = setlist(
+      [song('1', 0, 'a'), song('2', 1, 'a')],
+      [{ name: 'Encore', type: 'encore', startIndex: 1, endIndex: 1 }]
+    );
+    const line = { id: 'line', type: 'other', title: '━━ ENCORE ━━', position: 1 } as SetlistItem;
+    const plain = calculateScore(setlist([song('1', 0), song('2', 1)]), actual);
+    const withLine = calculateScore(setlist([song('1', 0), line, song('2', 2)]), actual);
+    expect(plain.accuracy).toBeLessThan(100);
+    expect(withLine.accuracy).toBe(100);
+  });
+
   it('finds every song of every real setlist in its place when the prediction is perfect', () => {
     const real = Object.values(setlists as unknown as Record<string, PerformanceSetlist>);
     const missed = real.filter((actual) => {

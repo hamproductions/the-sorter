@@ -104,7 +104,9 @@ export function ResultsView({
   }, [currentTab, setCurrentTab, tabs]);
 
   const displayOrder =
-    !readOnly && savedDisplayOrder?.length === order?.length ? savedDisplayOrder : order;
+    !readOnly && savedDisplayOrder?.flat().length === order?.flat().length
+      ? savedDisplayOrder
+      : order;
 
   const characters = useMemo(() => {
     if (!displayOrder) return [];

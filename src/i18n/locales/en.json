@@ -114,6 +114,8 @@
     "tie": "Tie",
     "undo": "Undo",
     "keyboard_shortcuts": "Keyboard Shortcuts",
+    "pick": "Pick {{name}}",
+    "next_pair": "{{left}} or {{right}}",
     "pick_left": "Pick Left",
     "pick_right": "Pick Right",
     "comparison_no": "Comparison No. {{ count }}",

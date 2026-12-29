@@ -13,6 +13,7 @@ import {
 import { useSongData } from '~/hooks/useSongData';
 import { getFullPerformanceName, getSongName } from '~/utils/names';
 import { matchesEventAlias } from '~/utils/abbreviations';
+import { formatDay } from '~/utils/setlist-prediction/day';
 import { buildPerformanceSortSelection, getPerformanceLegName } from '~/utils/performance-sort';
 import {
   Root as DialogRoot,
@@ -340,7 +341,7 @@ export function PerformancePickerForSortDialog({
                                           {getPerformanceRowName(performance)}
                                         </Text>
                                         <Text color="fg.muted" fontSize="xs">
-                                          {new Date(performance.date).toLocaleDateString()} •{' '}
+                                          {formatDay(performance.date)} •{' '}
                                           {performance.venue || 'TBA'}
                                         </Text>
                                       </Stack>
@@ -397,8 +398,7 @@ export function PerformancePickerForSortDialog({
                       <Box key={performance.id} borderRadius="sm" p={2}>
                         <Text fontSize="sm">{getFullPerformanceName(performance)}</Text>
                         <Text color="fg.muted" fontSize="xs">
-                          {new Date(performance.date).toLocaleDateString()} •{' '}
-                          {performance.venue || 'TBA'}
+                          {formatDay(performance.date)} • {performance.venue || 'TBA'}
                         </Text>
                       </Box>
                     ))}

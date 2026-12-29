@@ -10,6 +10,7 @@ import { useArtistsData } from '~/hooks/useArtistsData';
 import { Heardle } from './Heardle';
 import type { GuessResult } from '~/hooks/useHeardleState';
 import type { SetlistOrderEntry } from '~/types/performance-sort';
+import { PickName } from './PickName';
 import { SongPerformanceContext } from './SongPerformanceContext';
 import { getPerformanceDisplayPerformers } from '~/utils/performance-sort';
 
@@ -221,9 +222,10 @@ export function SongCard({
         </Stack>
       )}
       <Stack gap={0} alignItems="center">
-        <Text layerStyle="textStroke" color="var(--color)" fontSize="2xl" fontWeight="bold">
-          {showInfo && getSongName(song.name, song.englishName, lang)}
-        </Text>
+        <PickName
+          name={showInfo && getSongName(song.name, song.englishName, lang)}
+          canPick={!!showInfo && !!rest.onClick}
+        />
         {showInfo && lang === 'en' && song.englishName && (
           <Text color="fg.muted" fontSize="xs">
             {song.name}

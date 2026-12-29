@@ -225,7 +225,10 @@ function calculateBonuses(
   }
 
   // Encore break bonus
-  const predHasEncore = prediction.sections.some((s) => s.type === 'encore');
+  // The builder has no sections, there the encore is a line of its own
+  const predHasEncore =
+    prediction.sections.some((s) => s.type === 'encore') ||
+    prediction.items.some((item) => !isSongItem(item) && /encore|アンコール/i.test(item.title));
   const actualHasEncore = actual.sections.some((s) => s.type === 'encore');
 
   if (predHasEncore && actualHasEncore) {

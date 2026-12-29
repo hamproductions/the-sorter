@@ -6,6 +6,8 @@ import {
   parseActualSetlist,
   toActualSetlistItems
 } from '../import';
+import { exportAsCSV } from '../export';
+import songs from '../../../../data/song-info.json';
 
 describe('import utilities', () => {
   describe('importFromJSON', () => {
@@ -31,6 +33,22 @@ describe('import utilities', () => {
       expect(result.errors.length).toBeGreaterThan(0);
     });
 
+    it('takes a prediction for a concert of your own', () => {
+      const result = importFromJSON(
+        JSON.stringify({
+          id: 'pred-1',
+          customPerformance: { name: 'Mine' },
+          name: 'Test',
+          setlist: {
+            items: [{ id: 'item-1', position: 0, type: 'song', songId: '3' }],
+            sections: []
+          }
+        })
+      );
+      expect(result.errors).toEqual([]);
+      expect(result.prediction?.customPerformance?.name).toBe('Mine');
+    });
+
     it('validates required fields', () => {
       const json = JSON.stringify({ name: 'Test' });
       const result = importFromJSON(json);
@@ -44,6 +62,32 @@ describe('import utilities', () => {
       const result = importFromCSV(csv);
       expect(result.success).toBe(true);
       expect(result.prediction?.setlist.items.length).toBeGreaterThan(0);
+    });
+
+    it('brings back everything the export wrote', () => {
+      const items = [
+        { id: '1', position: 0, type: 'song' as const, songId: '3', remarks: 'short, "live" size' },
+        {
+          id: '2',
+          position: 1,
+          type: 'song' as const,
+          songId: 'custom-1',
+          isCustomSong: true,
+          customSongName: 'Hello, "world"'
+        },
+        { id: '3', position: 2, type: 'mc' as const, title: 'MC, part 1', remarks: 'two\nlines' }
+      ];
+      const { prediction } = importFromCSV(
+        exportAsCSV({
+          id: 'a',
+          performanceId: 'b',
+          name: 'c',
+          setlist: { id: 'd', performanceId: 'b', items, sections: [] },
+          createdAt: '',
+          updatedAt: ''
+        })
+      );
+      expect(prediction?.setlist.items).toMatchObject(items.map(({ id: _id, ...item }) => item));
     });
 
     it('handles empty CSV', () => {
@@ -76,6 +120,29 @@ describe('import utilities', () => {
       const text = '1. Snow halation';
       const result = parseActualSetlist(text);
       expect(result.items[0].songId).toBe('3');
+    });
+
+    it.each([
+      ['Snow halation', '3'],
+      ['1.Snow halation', '3'],
+      ['1) Snow halation', '3'],
+      ['01 Snow halation', '3'],
+      ['M01. Snow halation', '3'],
+      ['EN1 Snow halation', '3']
+    ])('finds the song in "%s"', (line, songId) => {
+      expect(parseActualSetlist(line).items).toMatchObject([{ type: 'song', songId }]);
+    });
+
+    it('leaves names alone that begin with a number', () => {
+      const named = songs.filter(
+        ({ name }) => /^\d/.test(name) && songs.filter((song) => song.name === name).length === 1
+      );
+      const found = named.map(({ name }) => parseActualSetlist(name).items[0]);
+      expect(named.length).toBeGreaterThan(0);
+      expect(found.map((item) => item.songId)).toEqual(named.map(({ id }) => id));
+      expect(parseActualSetlist('100 unknown words').items).toMatchObject([
+        { type: 'song', title: '100 unknown words' }
+      ]);
     });
 
     it('handles empty input', () => {

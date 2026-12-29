@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Text } from '../ui/text';
+import { PickName } from './PickName';
 import type { StackProps } from 'styled-system/jsx';
 import { Center, Stack, styled } from 'styled-system/jsx';
 import type { HasuSong } from '~/types/songs';
@@ -48,9 +49,7 @@ export function HasuSongCard({ song, ...rest }: { song?: HasuSong } & StackProps
           </Center>
         </Center>
       </Stack>
-      <Text layerStyle="textStroke" color="var(--color)" fontSize="2xl" fontWeight="bold">
-        {song.title}
-      </Text>
+      <PickName name={song.title} canPick={!!rest.onClick} />
       <Text fontSize="sm">{song.unit}</Text>
       <audio src={getAudioUrl(`${song.id}`)} controls preload="auto" />
     </Stack>

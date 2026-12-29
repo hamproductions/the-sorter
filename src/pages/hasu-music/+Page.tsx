@@ -22,6 +22,7 @@ import { useSortSaves } from '~/hooks/useSortSaves';
 import { getPicUrl } from '~/utils/assets';
 import { getNextItems } from '~/utils/preloading';
 import { HasuSongCard } from '~/components/sorter/HasuSongCard';
+import { NextPair } from '~/components/sorter/PickName';
 import { isValidSongFilter } from '~/utils/hasu-song-filter';
 import type { HasuSongFilterType } from '~/components/sorter/HasuSongFilters';
 import { addHasuSongPresetParams } from '~/utils/share';
@@ -262,6 +263,10 @@ export function Page() {
             </Button>
           )}
         </Wrap>
+        <NextPair
+          left={isEnded ? undefined : currentLeft?.title}
+          right={isEnded ? undefined : currentRight?.title}
+        />
         {state && (
           <Stack alignItems="center" w="full">
             {state.status !== 'end' && (

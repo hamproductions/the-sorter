@@ -21,7 +21,7 @@ export function importFromJSON(json: string): ImportResult {
     const data = JSON.parse(json);
 
     // Validate basic structure
-    if (!data.performanceId) {
+    if (!data.performanceId && !data.customPerformance?.name) {
       return {
         success: false,
         errors: ['Missing performanceId in imported data']
@@ -219,11 +219,20 @@ export function parseActualSetlist(text: string): ActualSetlistData {
 
     const trimmed = line.trim();
 
-    // Match numbered items: "1. Song Name" or "M01 Song Name"
-    const numberedMatch = trimmed.match(/^(?:\d+\.|[MEN]+\d+)\s+(.+)$/);
-    if (numberedMatch) {
-      const content = numberedMatch[1].trim();
+    // Some songs start like a number: "1.2.3！", "4 SEASONS"
+    const wholeSongId = resolveSongId(trimmed);
+    if (wholeSongId) {
+      items.push({ type: 'song', title: trimmed, songId: wholeSongId });
+      continue;
+    }
 
+    // Match numbered items: "1. Song Name", "1.Song Name", "01 Song Name", "M01 Song Name" or "M01. Song Name"
+    const content = trimmed
+      .match(/^(?:\d+(?:[.)]\s*|\s+)|[MEN]+\d+(?:[.)]\s*|\s+))(.+)$/)?.[1]
+      .trim();
+    // An unknown name may begin with a number of its own, so a bare number only counts before a known song
+    const isNumbered = /^(?:\d+\.|[MEN]+\d+)\s/.test(trimmed);
+    if (content && (isNumbered || content.startsWith('[') || resolveSongId(content))) {
       // Check if it's a special item (in brackets)
       if (content.startsWith('[') && content.endsWith(']')) {
         items.push({
@@ -306,11 +315,36 @@ function inferItemType(text: string): string {
 
 // ==================== CSV Import ====================
 
+function parseCSV(csv: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = '';
+  let quoted = false;
+  for (let i = 0; i < csv.length; i++) {
+    const char = csv[i];
+    if (quoted) {
+      if (char !== '"') cell += char;
+      else if (csv[i + 1] === '"') cell += csv[++i];
+      else quoted = false;
+    } else if (char === '"') quoted = true;
+    else if (char === ',') {
+      row.push(cell.trim());
+      cell = '';
+    } else if (char === '\n') {
+      rows.push([...row, cell.trim()]);
+      row = [];
+      cell = '';
+    } else cell += char;
+  }
+  if (cell || row.length > 0) rows.push([...row, cell.trim()]);
+  return rows.filter((cells) => cells.some((text) => text !== ''));
+}
+
 export function importFromCSV(csv: string): ImportResult {
   try {
-    const lines = csv.split('\n').filter((line) => line.trim() !== '');
+    const rows = parseCSV(csv);
 
-    if (lines.length < 2) {
+    if (rows.length < 2) {
       return {
         success: false,
         errors: ['CSV file is empty or has no data rows']
@@ -319,20 +353,23 @@ export function importFromCSV(csv: string): ImportResult {
 
     // Parse rows (skip header)
     const items: SetlistItem[] = [];
-    for (let i = 1; i < lines.length; i++) {
-      const row = lines[i].split(',').map((cell) => cell.trim().replace(/^"|"$/g, ''));
-
+    for (const row of rows.slice(1)) {
       const itemType = (row[1] || 'song') as SetlistItemType;
       const position = parseInt(row[0]) - 1;
       const id = generateItemId();
 
       if (itemType === 'song') {
+        const songId = row[2] || '';
+        const customSongName = row[3];
         items.push({
           id,
           position,
           type: 'song' as const,
-          songId: row[2] || '',
-          remarks: row[5]
+          songId,
+          ...(customSongName && (!songId || songId.startsWith('custom'))
+            ? { isCustomSong: true, customSongName }
+            : {}),
+          remarks: row[4] || undefined
         });
       } else {
         items.push({
@@ -340,7 +377,7 @@ export function importFromCSV(csv: string): ImportResult {
           position,
           type: itemType,
           title: row[3] || '',
-          remarks: row[5]
+          remarks: row[4] || undefined
         });
       }
     }

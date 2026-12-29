@@ -6,6 +6,7 @@ import type { ShareDisplayData } from '../../components/results/ResultsView';
 import { CharacterCard } from '../../components/sorter/CharacterCard';
 import { ComparisonInfo } from '../../components/sorter/ComparisonInfo';
 import { KeyboardShortcuts } from '../../components/sorter/KeyboardShortcuts';
+import { NextPair } from '../../components/sorter/PickName';
 import { Button } from '../../components/ui/button';
 import { Kbd } from '../../components/ui/kbd';
 import { Progress } from '../../components/ui/progress';
@@ -21,6 +22,7 @@ import { addPresetParams, serializeData } from '~/utils/share';
 import { getCastName, getCharacterSortList, getFullName } from '~/utils/character';
 import { getNextItems } from '~/utils/preloading';
 import { getFilterTitle, isValidFilter } from '~/utils/filter';
+import { hasPresetFilter, readPresetFilter } from '~/utils/preset';
 import { getPicUrl } from '~/utils/assets';
 import { useDialogData } from '~/hooks/useDialogData';
 import { useSortSaves } from '~/hooks/useSortSaves';
@@ -190,25 +192,29 @@ export function Page() {
   };
 
   useEffect(() => {
+    // A running sort is only known after the first pass in the browser.
+    if (!isClient) return;
     const params = new URLSearchParams(location.search);
     const urlSeiyuu = params.get('seiyuu');
+    const hasFilterParams = hasPresetFilter(params);
+    if (!hasFilterParams && urlSeiyuu === null) return;
 
     if (state && state.status !== 'end') {
-      const hasFilterParams =
-        params.has('series') || params.has('school') || params.has('units') || params.has('seiyuu');
-      if (hasFilterParams) {
-        setShowConfirmDialog({
-          type: 'new-session',
-          action: 'reset'
-        });
-        return;
-      }
+      setShowConfirmDialog({
+        type: 'new-session',
+        action: 'reset'
+      });
+      return;
     }
 
     if (urlSeiyuu !== null) {
       setSeiyuu(urlSeiyuu === 'true');
     }
-  }, [setSeiyuu, state]);
+    if (state) return;
+    if (hasFilterParams) setFilters(readPresetFilter(params));
+    // Left in the address, the link would ask for a new session right after "Start".
+    window.history.replaceState({}, '', location.pathname);
+  }, [isClient, setFilters, setSeiyuu, state]);
 
   // Preload Assets
   useEffect(() => {
@@ -223,6 +229,12 @@ export function Page() {
   }, [state, listToSort, seiyuu]);
 
   const isSorting = !!state;
+  const nameOf = (character?: Character) => {
+    if (!character || isEnded) return undefined;
+    return seiyuu
+      ? getCastName(character.casts[0], i18n.language)
+      : getFullName(character, i18n.language);
+  };
 
   const handleStart = () => {
     if (isSorting) {
@@ -377,6 +389,7 @@ export function Page() {
             </Button>
           )}
         </Wrap>
+        <NextPair left={nameOf(currentLeft)} right={nameOf(currentRight)} />
         {state && (
           <Stack alignItems="center" w="full">
             {state.status !== 'end' && (

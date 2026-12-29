@@ -3,7 +3,7 @@
  * Main page for creating and editing predictions
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { join } from 'path-browserify';
 import { BiDotsVerticalRounded } from 'react-icons/bi';
@@ -51,6 +51,7 @@ export function Page() {
   const [isInitialized, setIsInitialized] = useState(false);
   // "New" and "Load" start a builder of their own, so that nothing is saved under the previous id.
   const [session, setSession] = useState(0);
+  const openId = useRef<string>(undefined);
 
   const [loadDialogOpen, setLoadDialogOpen] = useState(false);
   const [newDialogOpen, setNewDialogOpen] = useState(false);
@@ -122,6 +123,7 @@ export function Page() {
   }, [performanceIdParam, predictionIdParam, getPrediction, isInitialized, predictionsReady]);
 
   const handleSelectLoadPrediction = useCallback((prediction: SetlistPrediction) => {
+    openId.current = prediction.id;
     setCurrentPrediction(prediction);
     setCurrentPerformanceId(prediction.performanceId);
     setCustomPerformance(prediction.customPerformance);
@@ -131,6 +133,7 @@ export function Page() {
 
   const handleCreateNew = useCallback(
     (options: { performanceId?: string; customPerformance?: CustomPerformance }) => {
+      openId.current = undefined;
       setCurrentPrediction(undefined);
       setCurrentPerformanceId(options.performanceId);
       setCustomPerformance(options.customPerformance);
@@ -151,7 +154,8 @@ export function Page() {
   const handleDeletePrediction = useCallback(
     (predictionId: string) => {
       deletePrediction(predictionId);
-      if (currentPrediction?.id === predictionId) {
+      if (currentPrediction?.id === predictionId || openId.current === predictionId) {
+        openId.current = undefined;
         setCurrentPrediction(undefined);
         setCurrentPerformanceId(undefined);
         setCustomPerformance(undefined);
@@ -357,6 +361,7 @@ export function Page() {
               initialPrediction={currentPrediction}
               performance={performance || undefined}
               onSave={(prediction) => {
+                openId.current = prediction.id;
                 savePrediction(prediction);
                 appStorage.setItem('setlist-builder-last-prediction', prediction.id);
               }}

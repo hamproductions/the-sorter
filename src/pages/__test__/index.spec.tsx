@@ -80,6 +80,19 @@ describe('Home Page', () => {
         );
       });
 
+      it('takes over a shared link, and "Start" asks for nothing', async () => {
+        Object.assign(window, { location: new URL('http://localhost/?units=134') });
+        const replaced = vi.spyOn(window.history, 'replaceState').mockImplementation(() => {
+          Object.assign(window, { location: new URL('http://localhost/') });
+        });
+        const [{ findByText, queryByRole }, user] = await render(<Page />);
+        expect(await findByText('4 to be sorted')).toBeInTheDocument();
+        expect(replaced).toHaveBeenCalledWith({}, '', '/');
+        await user.click(await findByText('Start'));
+        expect(await findByText('Tie')).toBeInTheDocument();
+        expect(queryByRole('dialog')).toBeNull();
+      });
+
       it('seiyuu mode selection', async () => {
         const [{ findByText, findByLabelText }, user] = await render(<Page />);
         await user.click(await findByLabelText('A・ZU・NA'));
