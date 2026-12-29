@@ -100,7 +100,7 @@ try {
         page.setDefaultTimeout(15000);
         const item = { engine, version: browser.version(), lang, width, height, errors: [] };
         result.cases.push(item);
-        page.on('pageerror', (error) => item.errors.push(error.message));
+        page.on('pageerror', (error) => item.errors.push(error.stack ?? error.message));
         try {
           const text = { ...texts.en.setlistPrediction, ...texts[lang].setlistPrediction };
           await page.goto(new URL('setlist-prediction', base).href);
@@ -142,6 +142,54 @@ try {
               (language) => document.documentElement.lang === language,
               lang
             );
+            const menu = page.getByRole('button', { name: 'Open Menu', exact: true });
+            const chooseLanguage = async (language) => {
+              if (await menu.isVisible()) await menu.click();
+              await page
+                .getByRole('button', {
+                  name: language === 'ja' ? '日本語' : 'English',
+                  exact: true
+                })
+                .filter({ visible: true })
+                .click();
+              await page.waitForFunction(
+                (value) => document.documentElement.lang === value,
+                language
+              );
+              if (await page.getByRole('dialog').isVisible()) {
+                await page.keyboard.press('Escape');
+                await page.getByRole('dialog').waitFor({ state: 'hidden' });
+              }
+            };
+            const otherLanguage = lang === 'ja' ? 'en' : 'ja';
+            await chooseLanguage(otherLanguage);
+            assert.equal(
+              await page.evaluate(() => localStorage.getItem('i18nextLng')),
+              otherLanguage
+            );
+            await chooseLanguage(lang);
+            item.navigation = [];
+            for (const route of ['', 'songs', 'hasu-music', 'leaderboard', 'setlist-prediction']) {
+              await page.evaluate(() => {
+                window.qaDocument = true;
+              });
+              if (await menu.isVisible()) await menu.click();
+              await page
+                .locator(`a[href="${new URL(route || './', base).pathname}"]:visible`)
+                .first()
+                .click();
+              await page.waitForURL(new URL(route || './', base).href);
+              if (await page.getByRole('dialog').isVisible())
+                await page.getByRole('dialog').waitFor({ state: 'hidden' });
+              await page.waitForFunction((value) => document.documentElement.lang === value, lang);
+              const retainedDocument = await page.evaluate(() => window.qaDocument === true);
+              assert.equal(retainedDocument, true);
+              item.navigation.push({
+                route,
+                retainedDocument,
+                language: await page.locator('html').getAttribute('lang')
+              });
+            }
           }
           item.activeMedia = await page
             .locator('audio,video')

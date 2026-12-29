@@ -4,7 +4,7 @@ import { appStorage } from '~/utils/storage';
  * Users browse and select performances to create predictions for
  */
 
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { join } from 'path-browserify';
 import { Stack, Box, HStack } from 'styled-system/jsx';
@@ -26,6 +26,8 @@ type SortOption = 'date-asc' | 'date-desc' | 'name-asc' | 'name-desc' | 'upcomin
 
 export function Page() {
   const { t } = useTranslation();
+  const searchId = useId();
+  const sortId = useId();
   const { predictions, deletePrediction } = usePredictionStorage();
 
   // Dialog state: control visibility and which performance's predictions we should show
@@ -192,10 +194,18 @@ export function Page() {
         >
           {/* Search */}
           <Box>
-            <Text mb={2} fontSize="sm" fontWeight="medium">
+            <Text
+              as="label"
+              htmlFor={searchId}
+              display="block"
+              mb={2}
+              fontSize="sm"
+              fontWeight="medium"
+            >
               {t('setlistPrediction.search', { defaultValue: 'Search' })}
             </Text>
             <Input
+              id={searchId}
               value={filters.search || ''}
               onChange={(e) => handleSearchChange(e.target.value)}
               placeholder={t('setlistPrediction.searchPlaceholder', {
@@ -218,10 +228,18 @@ export function Page() {
 
             {/* Sort By */}
             <Box>
-              <Text mb={1} fontSize="xs" fontWeight="medium">
+              <Text
+                as="label"
+                htmlFor={sortId}
+                display="block"
+                mb={1}
+                fontSize="xs"
+                fontWeight="medium"
+              >
                 {t('setlistPrediction.sortBy', { defaultValue: 'Sort by' })}
               </Text>
               <select
+                id={sortId}
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortOption)}
                 style={{

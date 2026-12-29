@@ -38,7 +38,11 @@ void i18n
 
 export const applyPreferredLanguage = async () => {
   await i18n.changeLanguage();
-  i18n.on('languageChanged', (lng) => languageDetector.cacheUserLanguage(lng, ['localStorage']));
+  document.documentElement.lang = i18n.resolvedLanguage ?? 'en';
+  i18n.on('languageChanged', (lng) => {
+    document.documentElement.lang = i18n.resolvedLanguage ?? 'en';
+    languageDetector.cacheUserLanguage(lng, ['localStorage']);
+  });
 };
 
 export type Locale = 'en' | 'ja' | string;

@@ -51,7 +51,7 @@ jobs:
       - run: node tools/qa/accessibility.mjs
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/browser-qa/node_modules/playwright/index.mjs
-          SORTER_EXPECT_FIXED: '0'
+          SORTER_EXPECT_FIXED: '1'
       - uses: actions/upload-artifact@v7
         if: always()
         with:
