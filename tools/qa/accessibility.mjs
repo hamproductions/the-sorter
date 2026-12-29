@@ -30,6 +30,10 @@ const types = {
 };
 const server = createServer(async (request, response) => {
   const path = new URL(request.url, 'http://localhost').pathname;
+  if (path.includes('/~partytown/')) {
+    response.writeHead(403);
+    return response.end();
+  }
   if (!path.startsWith('/the-sorter/')) {
     response.writeHead(404);
     return response.end();
@@ -81,8 +85,7 @@ try {
           throw new Error('Disk below 10 GiB');
         const context = await browser.newContext({
           viewport: { width, height },
-          locale: lang === 'ja' ? 'ja-JP' : 'en-US',
-          serviceWorkers: 'block'
+          locale: lang === 'ja' ? 'ja-JP' : 'en-US'
         });
         await context.route('**/*', (route) => {
           const request = route.request();
@@ -197,6 +200,12 @@ try {
               (elements) => elements.filter((element) => !element.paused && !element.muted).length
             );
           assert.equal(item.activeMedia, 0);
+          assert.equal(
+            await page.evaluate(
+              async () => (await navigator.serviceWorker.getRegistrations()).length
+            ),
+            0
+          );
           await page.screenshot({
             path: resolve(output, `${phase}-${engine}-${lang}-${width}.png`)
           });
