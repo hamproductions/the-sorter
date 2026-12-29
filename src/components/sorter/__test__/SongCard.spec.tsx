@@ -163,7 +163,7 @@ describe('SongCard', () => {
 
     const [{ getByText }] = await render(<SongCard song={song} heardleMode isRevealed isFailed />);
 
-    expect(getByText('FAILED')).toBeInTheDocument();
+    expect(getByText('MISSED')).toBeInTheDocument();
   });
 
   it('does not show FAILED badge when not in heardle mode even if isFailed=true', async () => {
@@ -171,6 +171,6 @@ describe('SongCard', () => {
 
     const [{ queryByText }] = await render(<SongCard song={song} heardleMode={false} isFailed />);
 
-    expect(queryByText('FAILED')).not.toBeInTheDocument();
+    expect(queryByText('MISSED')).not.toBeInTheDocument();
   });
 });

@@ -164,7 +164,7 @@ export function Page() {
             <Text color="fg.muted" fontSize="md">
               {t('setlistPrediction.description', {
                 defaultValue:
-                  'Fantasy football for Love Live! setlists - Predict performances and compete with friends!'
+                  'Fantasy football for LoveLive! setlists: predict the show and compete with friends!'
               })}
             </Text>
           </Stack>
@@ -215,7 +215,7 @@ export function Page() {
                 handleHideCompletedChange(details.checked === true)
               }
             >
-              {t('setlistPrediction.hideCompleted', { defaultValue: 'Hide ended events' })}
+              {t('setlistPrediction.hideCompleted', { defaultValue: 'Hide past performances' })}
             </Checkbox>
 
             {/* Sort By */}
@@ -283,7 +283,7 @@ export function Page() {
             </Text>
             <Text color="fg.muted" fontSize="sm">
               {t('setlistPrediction.noPerformancesHint', {
-                defaultValue: 'Performance data will be loaded from LLFans. Check back soon!'
+                defaultValue: 'Performance data comes from LL-Fans. Check back soon!'
               })}
             </Text>
           </Box>
@@ -422,7 +422,7 @@ export function Page() {
             <Text fontSize="xs">
               3.{' '}
               {t('setlistPrediction.step3', {
-                defaultValue: 'Share with friends via URL or image'
+                defaultValue: 'Share it with friends as a link or image'
               })}
             </Text>
             <Text fontSize="xs">

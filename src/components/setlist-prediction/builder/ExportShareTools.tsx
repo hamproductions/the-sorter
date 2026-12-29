@@ -55,7 +55,7 @@ export function ExportShareTools({ prediction, performance }: ExportShareToolsPr
         const { compressed } = estimateShareUrlSize(prediction);
         toast({
           title: t('setlistPrediction.urlTooLong', {
-            defaultValue: 'Prediction too large to share via URL'
+            defaultValue: 'This prediction is too long to share as a link'
           }),
           description: t('setlistPrediction.urlTooLongHint', {
             size: compressed,
@@ -75,9 +75,9 @@ export function ExportShareTools({ prediction, performance }: ExportShareToolsPr
       await navigator.clipboard.writeText(shareUrl);
 
       toast({
-        title: t('setlistPrediction.urlCopied', { defaultValue: 'Share URL copied!' }),
+        title: t('setlistPrediction.urlCopied', { defaultValue: 'Link copied!' }),
         description: t('setlistPrediction.urlCopiedHint', {
-          defaultValue: 'Share this URL with your friends!'
+          defaultValue: 'Send it to your friends!'
         }),
         type: 'success'
       });
@@ -226,7 +226,7 @@ export function ExportShareTools({ prediction, performance }: ExportShareToolsPr
       toast({
         title: t('common.error', { defaultValue: 'Error' }),
         description: t('setlistPrediction.failedToExportImage', {
-          defaultValue: 'Failed to export image'
+          defaultValue: "Couldn't export the image. Please try again."
         }),
         type: 'error'
       });
@@ -287,11 +287,11 @@ export function ExportShareTools({ prediction, performance }: ExportShareToolsPr
             }
           ],
           nicknameLabel: t('setlistPrediction.abbreviateImage', {
-            defaultValue: 'Abbreviate image'
+            defaultValue: 'Use short names in image'
           })
         }}
         share={{
-          label: t('setlistPrediction.shareUrl', { defaultValue: 'Share URL' }),
+          label: t('setlistPrediction.shareUrl', { defaultValue: 'Share Link' }),
           onClick: () => void handleShareUrl(),
           disabled: isSharing
         }}

@@ -163,7 +163,7 @@ export function SongCard({
           fontWeight="bold"
           bg="red.500"
         >
-          {t('heardle.failed_badge', { defaultValue: 'FAILED' })}
+          {t('heardle.failed_badge', { defaultValue: 'MISSED' })}
         </Box>
       )}
       {heardleMode &&
@@ -240,7 +240,7 @@ export function SongCard({
         )}
         {heardleMode && isRevealed && !song.wikiAudioUrl && (
           <Text mt={1} color="fg.muted" fontSize="xs">
-            {t('heardle.no_audio_badge', { defaultValue: 'No audio available' })}
+            {t('heardle.no_audio_badge', { defaultValue: 'No audio' })}
           </Text>
         )}
       </Stack>

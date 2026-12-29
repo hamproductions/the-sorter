@@ -202,7 +202,7 @@ describe('Songs Page - Heardle Mode', () => {
 
     const [{ getByText }] = await render(<Page />);
 
-    expect(getByText('Guess both songs to enable ranking')).toBeInTheDocument();
+    expect(getByText('Guess both songs, then pick your favorite')).toBeInTheDocument();
   });
 
   it('shows "Song failed!" message and Continue calls right() when left failed', async () => {
@@ -211,7 +211,7 @@ describe('Songs Page - Heardle Mode', () => {
 
     const [{ getByText }, user] = await render(<Page />);
 
-    expect(getByText(/Song failed!/)).toBeInTheDocument();
+    expect(getByText(/You missed this song!/)).toBeInTheDocument();
 
     const continueBtn = getByText('Continue');
     await user.click(continueBtn);
@@ -225,7 +225,7 @@ describe('Songs Page - Heardle Mode', () => {
 
     const [{ getByText }, user] = await render(<Page />);
 
-    expect(getByText(/Both songs failed!/)).toBeInTheDocument();
+    expect(getByText(/You missed both songs!/)).toBeInTheDocument();
 
     const continueBtn = getByText('Continue');
     await user.click(continueBtn);

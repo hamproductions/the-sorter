@@ -34,7 +34,7 @@ void i18n.use(initReactI18next).init({
         'settings.artists': 'Artists',
         'settings.characters': 'Characters',
         'settings.character_solo_hint': 'Tip: enable Type → Solo for solo songs only.',
-        'settings.discographies': 'Discographies',
+        'settings.discographies': 'Releases',
         'settings.songs': 'Songs',
         'settings.select_all': 'Select All',
         'settings.deselect_all': 'Deselect All',
@@ -70,7 +70,7 @@ describe('SongFilters Component', () => {
     expect(screen.getAllByText('Types')[0]).toBeInTheDocument();
     expect(screen.getAllByText('Artists')[0]).toBeInTheDocument();
     expect(screen.getAllByText('Characters')[0]).toBeInTheDocument();
-    expect(screen.getAllByText('Discographies')[0]).toBeInTheDocument();
+    expect(screen.getAllByText('Releases')[0]).toBeInTheDocument();
     expect(screen.getAllByText('Songs')[0]).toBeInTheDocument();
   });
 

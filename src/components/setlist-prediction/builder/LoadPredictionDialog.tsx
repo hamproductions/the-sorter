@@ -273,7 +273,7 @@ export function LoadPredictionDialog({
               ) : selectedPerformance?.hasSetlist ? null : (
                 <Button variant="ghost" disabled={!selectedPredictionId}>
                   {t('setlistPrediction.performanceNotOccurred', {
-                    defaultValue: 'This performance has not occurred yet'
+                    defaultValue: 'No setlist yet'
                   })}
                 </Button>
               )}

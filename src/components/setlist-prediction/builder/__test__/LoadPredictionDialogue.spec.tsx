@@ -258,7 +258,7 @@ describe('LoadPredictionDialog', () => {
       fireEvent.click(screen.getByText('Upcoming Prediction'));
 
       await waitFor(() => {
-        expect(screen.getByText('This performance has not occurred yet')).toBeInTheDocument();
+        expect(screen.getByText('No setlist yet')).toBeInTheDocument();
       });
       expect(screen.queryByText('Score')).not.toBeInTheDocument();
     });

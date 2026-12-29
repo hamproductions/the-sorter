@@ -194,7 +194,7 @@ export function ImportDialog({ open, onOpenChange, onImport, performanceId }: Im
             {/* Import Type Selector */}
             <Stack gap={2}>
               <Text fontSize="sm" fontWeight="medium">
-                {t('setlistPrediction.importType', { defaultValue: 'Import Type' })}
+                {t('setlistPrediction.importType', { defaultValue: 'Import From' })}
               </Text>
               <Box display="flex" gap={2} flexWrap="wrap">
                 <Button
@@ -202,7 +202,7 @@ export function ImportDialog({ open, onOpenChange, onImport, performanceId }: Im
                   variant={importType === 'performance' ? 'solid' : 'outline'}
                   onClick={() => setImportType('performance')}
                 >
-                  {t('setlistPrediction.fromPerformance', { defaultValue: 'From Performance' })}
+                  {t('setlistPrediction.fromPerformance', { defaultValue: 'Performance' })}
                 </Button>
                 <Button
                   size="sm"

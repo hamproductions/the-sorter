@@ -135,7 +135,7 @@ describe('Heardle', () => {
   it('shows "No audio available" text when song has no wikiAudioUrl', async () => {
     const [{ getByText }] = await render(<Heardle {...defaultProps} song={mockSongNoAudio} />);
 
-    expect(getByText('No audio available - Song revealed!')).toBeInTheDocument();
+    expect(getByText("No audio for this song, so here's the title.")).toBeInTheDocument();
   });
 
   it('calls onNoAudio when fetch fails', async () => {
@@ -237,7 +237,7 @@ describe('Heardle', () => {
 
     const [{ findByText }, user] = await render(<Heardle {...defaultProps} onPass={onPass} />);
 
-    await user.click(await findByText('Pass (Skip)'));
+    await user.click(await findByText('Skip'));
 
     expect(onPass).toHaveBeenCalled();
   });

@@ -122,7 +122,9 @@ describe('Marking Mode Page', () => {
 
       await render(<Page />);
 
-      expect(screen.getByText('Prediction not found')).toBeInTheDocument();
+      expect(
+        screen.getByText("Can't find this prediction. It may have been deleted.")
+      ).toBeInTheDocument();
     });
 
     it('shows import section when actual setlist does not exist', async () => {
@@ -138,7 +140,7 @@ describe('Marking Mode Page', () => {
 
       await render(<Page />);
 
-      expect(screen.getByText('Parse Setlist')).toBeInTheDocument();
+      expect(screen.getByText('Import Setlist')).toBeInTheDocument();
     });
   });
 
@@ -148,7 +150,7 @@ describe('Marking Mode Page', () => {
 
       await render(<Page />);
 
-      expect(screen.getByText('Marking Mode')).toBeInTheDocument();
+      expect(screen.getByText('Scoring Mode')).toBeInTheDocument();
     });
 
     it('displays performance info when available', async () => {

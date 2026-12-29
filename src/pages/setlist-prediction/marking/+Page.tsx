@@ -85,7 +85,7 @@ export function Page() {
     } catch {
       alert(
         t('setlistPrediction.failedToParse', {
-          defaultValue: 'Failed to parse setlist. Please check the format.'
+          defaultValue: "Couldn't read the setlist. Put one song on each line and try again."
         })
       );
     }
@@ -164,12 +164,14 @@ export function Page() {
     return (
       <>
         <Metadata
-          title={t('setlistPrediction.markingMode', { defaultValue: 'Marking Mode' })}
+          title={t('setlistPrediction.markingMode', { defaultValue: 'Scoring Mode' })}
           helmet
         />
         <Stack alignItems="center" w="full" p={8}>
           <Text>
-            {t('setlistPrediction.predictionNotFound', { defaultValue: 'Prediction not found' })}
+            {t('setlistPrediction.predictionNotFound', {
+              defaultValue: "Can't find this prediction. It may have been deleted."
+            })}
           </Text>
         </Stack>
       </>
@@ -179,7 +181,7 @@ export function Page() {
   return (
     <>
       <Metadata
-        title={`${t('setlistPrediction.markingMode', { defaultValue: 'Marking Mode' })} - ${prediction.name}`}
+        title={`${t('setlistPrediction.markingMode', { defaultValue: 'Scoring Mode' })} - ${prediction.name}`}
         helmet
       />
 
@@ -199,7 +201,7 @@ export function Page() {
         {/* Header */}
         <Box>
           <Text mb={2} fontSize="2xl" fontWeight="bold">
-            {t('setlistPrediction.markingMode', { defaultValue: 'Marking Mode' })}
+            {t('setlistPrediction.markingMode', { defaultValue: 'Scoring Mode' })}
           </Text>
           <Text color="fg.muted" fontSize="md">
             {prediction.name}
@@ -236,7 +238,7 @@ export function Page() {
               />
 
               <Button onClick={handleParseActual}>
-                {t('setlistPrediction.parseSetlist', { defaultValue: 'Parse Setlist' })}
+                {t('setlistPrediction.parseSetlist', { defaultValue: 'Import Setlist' })}
               </Button>
             </Stack>
           </Box>
@@ -353,7 +355,9 @@ export function Page() {
                   </HStack>
                   <HStack justifyContent="space-between">
                     <Text fontSize="sm">
-                      {t('setlistPrediction.presentMatches', { defaultValue: 'Present Matches' })}
+                      {t('setlistPrediction.presentMatches', {
+                        defaultValue: 'Elsewhere in Setlist'
+                      })}
                     </Text>
                     <Text fontSize="sm" fontWeight="bold">
                       {prediction.score.breakdown.presentMatches} (+

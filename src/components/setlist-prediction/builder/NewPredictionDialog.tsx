@@ -110,7 +110,7 @@ export function NewPredictionDialog({ open, onOpenChange, onCreateNew }: NewPred
                   variant={mode === 'performance' ? 'solid' : 'outline'}
                   onClick={() => setMode('performance')}
                 >
-                  {t('setlistPrediction.forPerformance', { defaultValue: 'For Performance' })}
+                  {t('setlistPrediction.forPerformance', { defaultValue: 'For a Performance' })}
                 </Button>
                 <Button
                   size="sm"

@@ -43,7 +43,7 @@ describe('ExportShareTools', () => {
     await render(<ExportShareTools {...defaultProps} />);
 
     expect(screen.getByText('Export & Share')).toBeInTheDocument();
-    expect(screen.getByText('Share URL')).toBeInTheDocument();
+    expect(screen.getByText('Share Link')).toBeInTheDocument();
   });
 
   it('handles share URL', async () => {
@@ -59,7 +59,7 @@ describe('ExportShareTools', () => {
 
     const writeTextSpy = vi.spyOn(navigator.clipboard, 'writeText');
 
-    const shareButton = screen.getByText('Share URL');
+    const shareButton = screen.getByText('Share Link');
     fireEvent.click(shareButton);
 
     // Wait for async action

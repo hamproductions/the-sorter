@@ -42,7 +42,7 @@ describe('Setlist Prediction Page', () => {
     expect(titles.length).toBeGreaterThan(0);
     expect(
       await findByText(
-        'Fantasy football for Love Live! setlists - Predict performances and compete with friends!'
+        'Fantasy football for LoveLive! setlists: predict the show and compete with friends!'
       )
     ).toBeInTheDocument();
   });
@@ -65,7 +65,7 @@ describe('Setlist Prediction Page', () => {
 
   it('Hide completed toggle', async () => {
     const [{ findByText }] = await render(<Page />);
-    const label = await findByText(/Hide ended events/i);
+    const label = await findByText(/Hide past performances/i);
     fireEvent.click(label);
     // Verify state change if possible, or just no crash
   });

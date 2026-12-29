@@ -105,7 +105,7 @@ export function PerformancePickerDialog({
             <DialogDescription>
               <Text fontSize="sm">
                 {t('setlistPrediction.changePerformanceDescription', {
-                  defaultValue: 'Select a performance to assign to this prediction.'
+                  defaultValue: 'Select the performance this prediction is for.'
                 })}
               </Text>
             </DialogDescription>
@@ -153,14 +153,14 @@ export function PerformancePickerDialog({
                   disabled={!customName.trim()}
                   alignSelf="flex-end"
                 >
-                  {t('common.set', { defaultValue: 'Set Custom' })}
+                  {t('common.set', { defaultValue: 'Use Custom Entry' })}
                 </Button>
               </Stack>
             </Box>
 
             <Text color="fg.muted" fontSize="xs" textAlign="center">
               {t('setlistPrediction.orSelectBelow', {
-                defaultValue: '— or select from list below —'
+                defaultValue: '— or select one from the list below —'
               })}
             </Text>
 

@@ -53,11 +53,11 @@ describe('Home Page', () => {
       it('select filters', async () => {
         const [{ findByText }, user] = await render(<Page />);
         await user.click(await findByText('Cerise Bouquet', {}, { timeout: 2000 }));
-        expect(await findByText('4 to be sorted')).toBeInTheDocument();
+        expect(await findByText('4 to sort')).toBeInTheDocument();
         await user.click(await findByText('DOLLCHESTRA'));
-        expect(await findByText('8 to be sorted')).toBeInTheDocument();
+        expect(await findByText('8 to sort')).toBeInTheDocument();
         await user.click(await findByText('Mira-Cra Park!'));
-        expect(await findByText('12 to be sorted')).toBeInTheDocument();
+        expect(await findByText('12 to sort')).toBeInTheDocument();
         expect(window.localStorage.getItem('filters')).toEqual(
           JSON.stringify({
             series: [],
@@ -72,7 +72,7 @@ describe('Home Page', () => {
         await user.click(await findByText('Cerise Bouquet', {}, { timeout: 2000 }));
         await user.click(await findByText("Hasunosora Girls' High School"));
         await user.click((await findAllByText("Hasunosora Girls' High School Idol Club"))[0]);
-        expect(await findByText('14 to be sorted')).toBeInTheDocument();
+        expect(await findByText('14 to sort')).toBeInTheDocument();
         const mockCopy = vi.spyOn(global.window.navigator.clipboard, 'writeText');
         await user.click(await findByText('Share current settings'));
         expect(mockCopy).toBeCalledWith(
@@ -86,7 +86,7 @@ describe('Home Page', () => {
           Object.assign(window, { location: new URL('http://localhost/') });
         });
         const [{ findByText, queryByRole }, user] = await render(<Page />);
-        expect(await findByText('4 to be sorted')).toBeInTheDocument();
+        expect(await findByText('4 to sort')).toBeInTheDocument();
         expect(replaced).toHaveBeenCalledWith({}, '', '/');
         await user.click(await findByText('Start'));
         expect(await findByText('Tie')).toBeInTheDocument();
@@ -115,16 +115,16 @@ describe('Home Page', () => {
       it('seiyuu mode selection', async () => {
         const [{ findByText, findByLabelText }, user] = await render(<Page />);
         await user.click(await findByLabelText('A・ZU・NA'));
-        expect(await findByText('3 to be sorted')).toBeInTheDocument();
-        await user.click(await findByLabelText('Do you like seiyuu? (Seiyuu Mode)'));
-        expect(await findByText('4 to be sorted')).toBeInTheDocument();
+        expect(await findByText('3 to sort')).toBeInTheDocument();
+        await user.click(await findByLabelText('Sort seiyuu instead of characters'));
+        expect(await findByText('4 to sort')).toBeInTheDocument();
       });
 
       it('DD mode selection', async () => {
         const [container, user] = await render(<Page />);
         const { findByText } = container;
         await selectPreset(container, user, 'Cerise Bouquet');
-        await user.click(await findByText('No DD Allowed Mode (Hard)', {}, {}));
+        await user.click(await findByText('No DD Mode (no ties)', {}, {}));
         await user.click(await findByText('Start', {}, {}));
         expect(await findByText('Tie')).toBeDisabled();
         expect(await findByText('0%')).toBeVisible();
@@ -250,7 +250,7 @@ describe('Home Page', () => {
 
       await user.click(await findByText('Start Over'));
       expect(await findByText('Sorting in progress')).toBeVisible();
-      await user.click(await findByText('Proceed'));
+      await user.click(await findByText('Yes, go ahead'));
       expect(await findByText('0%')).toBeVisible();
     });
 
@@ -272,7 +272,7 @@ describe('Home Page', () => {
 
       await user.click(await findByText('Stop'));
       expect(await findByText('Sorting in progress')).toBeVisible();
-      await user.click(await findByText('Proceed'));
+      await user.click(await findByText('Yes, go ahead'));
       expect(await findByText('Start')).toBeVisible();
     });
   });
@@ -296,7 +296,7 @@ describe('Home Page', () => {
 
         // Switch to Table View
         await user.click(await findByText('Table'));
-        expect(await findByText('Ranking No.')).toBeInTheDocument();
+        expect(await findByText('Rank')).toBeInTheDocument();
         expect(await findByText('Character')).toBeInTheDocument();
 
         // Switch to Grid View
@@ -433,9 +433,9 @@ describe('Home Page', () => {
 
       await user.click(await findByText('Choose new settings'));
       // Should show confirmation dialog
-      expect(await findByText('Confirmation')).toBeVisible();
+      expect(await findByText('Discard this sort?')).toBeVisible();
 
-      await user.click(await findByText('Proceed'));
+      await user.click(await findByText('Yes, go ahead'));
       // Should reset to initial state (filter selection)
       expect(await findByText('Cerise Bouquet Sorter')).toBeVisible();
       expect(await findByText('Start')).toBeVisible();

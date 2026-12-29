@@ -48,7 +48,7 @@ describe('SaveSlotManager', () => {
       />
     );
 
-    expect(screen.getByText('Saved Predictions')).toBeInTheDocument();
+    expect(screen.getByText('My Predictions')).toBeInTheDocument();
     expect(screen.getByText('No predictions yet')).toBeInTheDocument();
     expect(screen.getByText('+ New')).toBeInTheDocument();
   });

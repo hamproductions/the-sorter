@@ -53,7 +53,7 @@ export function SaveSlotManager({
     <Stack gap={3}>
       <HStack justifyContent="space-between" alignItems="center">
         <Text fontSize="md" fontWeight="bold">
-          {t('setlistPrediction.savedPredictions', { defaultValue: 'Saved Predictions' })}
+          {t('setlistPrediction.savedPredictions', { defaultValue: 'My Predictions' })}
         </Text>
         <Button size="sm" onClick={onCreateNew}>
           {t('setlistPrediction.newPrediction', { defaultValue: '+ New' })}

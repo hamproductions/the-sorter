@@ -159,7 +159,7 @@ export function EditItemDialog({ open, onOpenChange, item, onSave }: EditItemDia
               <Text color="fg.muted" fontSize="sm">
                 {isSongItem(item)
                   ? t('setlistPrediction.editItemDescription', {
-                      defaultValue: 'Edit song details or add remarks/variant information.'
+                      defaultValue: 'Change the song, or add a version or a note.'
                     })
                   : t('setlistPrediction.editNonSongDescription', {
                       defaultValue: 'Edit item details and add remarks.'
@@ -335,18 +335,18 @@ export function EditItemDialog({ open, onOpenChange, item, onSave }: EditItemDia
               {/* Remarks/Variant Editor */}
               <Box>
                 <Text mb={2} fontSize="sm" fontWeight="medium">
-                  {t('setlistPrediction.variantRemarks', { defaultValue: 'Variant / Remarks' })}
+                  {t('setlistPrediction.variantRemarks', { defaultValue: 'Version / Notes' })}
                 </Text>
                 <Input
                   value={remarks}
                   onChange={(e) => setRemarks(e.target.value)}
                   placeholder={t('setlistPrediction.addRemarks', {
-                    defaultValue: 'Ver., Acoustic, Special notes...'
+                    defaultValue: 'e.g. 105th ver., acoustic, special notes...'
                   })}
                 />
                 <Text mt={1} color="fg.muted" fontSize="xs">
                   {t('setlistPrediction.remarksHint', {
-                    defaultValue: 'Variant info will replace the artist name in the setlist display'
+                    defaultValue: 'This is shown in your setlist instead of the artist name'
                   })}
                 </Text>
               </Box>

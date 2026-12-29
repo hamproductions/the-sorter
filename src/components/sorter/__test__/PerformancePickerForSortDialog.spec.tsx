@@ -111,9 +111,7 @@ describe('PerformancePickerForSortDialog', () => {
     );
 
     expect(screen.getByText('Select Performances')).toBeInTheDocument();
-    expect(
-      screen.getByText('Select performances to preview their setlist songs.')
-    ).toBeInTheDocument();
+    expect(screen.getByText('Select performances to preview their setlists.')).toBeInTheDocument();
   });
 
   it('updates the summary after selecting a performance', async () => {
@@ -126,7 +124,7 @@ describe('PerformancePickerForSortDialog', () => {
     await user.click(screen.getAllByLabelText('Show details')[0]);
     await user.click(screen.getByLabelText('Latest Live - Day 1'));
 
-    expect(await screen.findByText('2 songs (deduplicated)')).toBeInTheDocument();
+    expect(await screen.findByText('2 songs (no repeats)')).toBeInTheDocument();
   });
 
   it('collapses event rows by default and expands them on demand', async () => {
@@ -163,7 +161,7 @@ describe('PerformancePickerForSortDialog', () => {
     await user.click(screen.getByLabelText('Latest Live - Day 1'));
     await user.click(screen.getByLabelText('Latest Live - Day 2'));
 
-    expect(await screen.findByText('3 songs (deduplicated)')).toBeInTheDocument();
+    expect(await screen.findByText('3 songs (no repeats)')).toBeInTheDocument();
 
     await user.click(screen.getByText('Confirm'));
 

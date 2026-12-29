@@ -335,7 +335,7 @@ export function Page() {
               <Box borderRadius="lg" borderWidth="1px" p={8} textAlign="center" bgColor="bg.muted">
                 <Text mb={2} fontSize="lg" fontWeight="bold">
                   {t('setlistPrediction.welcomeBuilder', {
-                    defaultValue: 'Welcome to Setlist Builder'
+                    defaultValue: 'Welcome to the Setlist Builder'
                   })}
                 </Text>
                 <Text mb={4} color="fg.muted" fontSize="sm">

@@ -44,7 +44,7 @@ export function Page() {
       console.error('Failed to decompress prediction:', err);
       setError(
         t('setlistPrediction.invalidShareUrl', {
-          defaultValue: 'Invalid or corrupted share URL'
+          defaultValue: 'This link is broken or incomplete. Ask your friend for a new one.'
         })
       );
     }
@@ -131,7 +131,7 @@ export function Page() {
 
               <Button onClick={handleSave}>
                 {t('setlistPrediction.saveToMyCollection', {
-                  defaultValue: 'Save to My Collection'
+                  defaultValue: 'Save to My Predictions'
                 })}
               </Button>
             </HStack>
@@ -160,7 +160,7 @@ export function Page() {
         <Box borderRadius="md" w="full" maxW="4xl" p={4} textAlign="center" bgColor="bg.muted">
           <Text color="fg.muted" fontSize="xs">
             {t('setlistPrediction.sharedVia', {
-              defaultValue: 'Shared via LoveLive! Setlist Predictor'
+              defaultValue: 'Shared via LoveLive! Setlist Prediction'
             })}
           </Text>
           <Button

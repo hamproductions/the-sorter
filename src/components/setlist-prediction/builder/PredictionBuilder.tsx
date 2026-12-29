@@ -270,7 +270,7 @@ export function PredictionBuilder({
                 </Text>
                 <Text color="fg.muted" fontSize="xs">
                   {t('setlistPrediction.quickAddHint', {
-                    defaultValue: 'Drag into setlist or double-click to add to bottom'
+                    defaultValue: 'Drag into your setlist, or double-click to add to the end'
                   })}
                 </Text>
                 <DraggableQuickAddItem

@@ -75,7 +75,7 @@ describe('ImportDialog', () => {
     await render(<ImportDialog {...defaultProps} />);
 
     expect(screen.getByText('Import Setlist')).toBeInTheDocument();
-    expect(screen.getByText('From Performance')).toBeInTheDocument();
+    expect(screen.getByText('Performance')).toBeInTheDocument();
   });
 
   it('switches import types', async () => {

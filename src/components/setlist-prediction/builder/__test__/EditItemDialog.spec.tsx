@@ -65,7 +65,9 @@ describe('EditItemDialog', () => {
     expect(screen.getByText('Current Song')).toBeInTheDocument();
     expect(screen.getByText('Snow halation')).toBeInTheDocument();
     expect(screen.getByPlaceholderText('Search songs or artists...')).toBeInTheDocument();
-    expect(screen.getByPlaceholderText('Ver., Acoustic, Special notes...')).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText('e.g. 105th ver., acoustic, special notes...')
+    ).toBeInTheDocument();
   });
 
   it('renders custom song details', async () => {
@@ -106,7 +108,7 @@ describe('EditItemDialog', () => {
       />
     );
 
-    const remarksInput = screen.getByPlaceholderText('Ver., Acoustic, Special notes...');
+    const remarksInput = screen.getByPlaceholderText('e.g. 105th ver., acoustic, special notes...');
     fireEvent.change(remarksInput, { target: { value: 'Acoustic Ver.' } });
 
     const saveButton = screen.getByText('Save');

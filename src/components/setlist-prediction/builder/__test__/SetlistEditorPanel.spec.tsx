@@ -72,7 +72,7 @@ describe('SetlistEditorPanel', () => {
     await render(<SetlistEditorPanel {...defaultProps} items={items} />);
 
     expect(screen.getByText('Your Setlist')).toBeInTheDocument();
-    expect(screen.getByText('2 items')).toBeInTheDocument();
+    expect(screen.getByText('Items: 2')).toBeInTheDocument();
     expect(screen.getByTestId('item-1')).toBeInTheDocument();
     expect(screen.getByTestId('item-2')).toBeInTheDocument();
   });

@@ -16,7 +16,7 @@ describe('Layout', () => {
   describe('Language Switch', () => {
     it('Render in English', async () => {
       const [{ findByText }] = await render(<></>);
-      expect(await findByText('Check out source code on')).toBeInTheDocument();
+      expect(await findByText('Check out the source code on')).toBeInTheDocument();
     });
 
     it('Change language to Japanese', async () => {
@@ -50,7 +50,7 @@ describe('Layout', () => {
         }
       }
 
-      expect(getByText('ソースコードをチェックしてみてね')).toBeInTheDocument();
+      expect(getByText('ソースコードはこちら')).toBeInTheDocument();
     });
   });
 

@@ -1,6 +1,6 @@
 import type { Config } from 'vike/types';
 
 export default {
-  title: 'Marking Mode',
+  title: 'Scoring Mode',
   prerender: true
 } satisfies Config;
