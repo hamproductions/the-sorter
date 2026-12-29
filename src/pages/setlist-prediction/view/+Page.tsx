@@ -9,6 +9,7 @@ import { decompressPrediction } from '~/utils/setlist-prediction/compression';
 import { usePerformance } from '~/hooks/setlist-prediction/usePerformanceData';
 import { usePredictionStorage } from '~/hooks/setlist-prediction/usePredictionStorage';
 import { getFullPerformanceName } from '~/utils/names';
+import { formatDay } from '~/utils/setlist-prediction/day';
 import { SetlistView } from '~/components/setlist-prediction/SetlistView';
 import { useToaster } from '~/context/ToasterContext';
 import type { SetlistPrediction } from '~/types/setlist-prediction';
@@ -115,14 +116,13 @@ export function Page() {
                 </Text>
                 {performance ? (
                   <Text color="fg.muted" fontSize="md">
-                    {getFullPerformanceName(performance)} •{' '}
-                    {new Date(performance.date).toLocaleDateString()}
+                    {getFullPerformanceName(performance)} • {formatDay(performance.date)}
                   </Text>
                 ) : prediction.customPerformance ? (
                   <Text color="fg.muted" fontSize="md">
                     {prediction.customPerformance.name}
                     {prediction.customPerformance.date &&
-                      ` • ${new Date(prediction.customPerformance.date).toLocaleDateString()}`}
+                      ` • ${formatDay(prediction.customPerformance.date)}`}
                     {prediction.customPerformance.venue &&
                       ` • ${prediction.customPerformance.venue}`}
                   </Text>

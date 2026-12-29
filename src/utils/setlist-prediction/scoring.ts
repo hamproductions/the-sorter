@@ -90,9 +90,14 @@ function matchSongs(predItems: SetlistItem[], actualItems: SetlistItem[]): Match
   const usedActual = new Set<string>();
   const usedPred = new Set<string>();
 
-  // Filter to only song items
-  const predSongs = predItems.filter(isSongItem);
-  const actualSongs = actualItems.filter(isSongItem);
+  // Songs are compared by their place among the songs: nobody can guess how many talks and videos there are
+  const songsInOrder = (items: SetlistItem[]) =>
+    items
+      .filter(isSongItem)
+      .sort((a, b) => a.position - b.position)
+      .map((item, position) => ({ ...item, position }));
+  const predSongs = songsInOrder(predItems);
+  const actualSongs = songsInOrder(actualItems);
 
   // Pass 1: Find exact matches first (same songId AND same position)
   for (const predItem of predSongs) {

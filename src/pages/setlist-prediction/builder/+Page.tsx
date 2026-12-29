@@ -16,6 +16,7 @@ import { Metadata } from '~/components/layout/Metadata';
 import { usePerformance } from '~/hooks/setlist-prediction/usePerformanceData';
 import { usePredictionStorage } from '~/hooks/setlist-prediction/usePredictionStorage';
 import { getFullPerformanceName } from '~/utils/names';
+import { formatDay } from '~/utils/setlist-prediction/day';
 import { PredictionBuilder } from '~/components/setlist-prediction/builder/PredictionBuilder';
 import { LoadPredictionDialog } from '~/components/setlist-prediction/builder/LoadPredictionDialog';
 import { NewPredictionDialog } from '~/components/setlist-prediction/builder/NewPredictionDialog';
@@ -48,6 +49,8 @@ export function Page() {
     undefined
   );
   const [isInitialized, setIsInitialized] = useState(false);
+  // "New" and "Load" start a builder of their own, so that nothing is saved under the previous id.
+  const [session, setSession] = useState(0);
 
   const [loadDialogOpen, setLoadDialogOpen] = useState(false);
   const [newDialogOpen, setNewDialogOpen] = useState(false);
@@ -122,6 +125,7 @@ export function Page() {
     setCurrentPrediction(prediction);
     setCurrentPerformanceId(prediction.performanceId);
     setCustomPerformance(prediction.customPerformance);
+    setSession((current) => current + 1);
     appStorage.setItem('setlist-builder-last-prediction', prediction.id);
   }, []);
 
@@ -130,6 +134,7 @@ export function Page() {
       setCurrentPrediction(undefined);
       setCurrentPerformanceId(options.performanceId);
       setCustomPerformance(options.customPerformance);
+      setSession((current) => current + 1);
       appStorage.removeItem('setlist-builder-last-prediction');
     },
     []
@@ -203,7 +208,7 @@ export function Page() {
                     </Button>
                   </HStack>
                   <Text hideBelow="md" color="fg.muted" fontSize={{ base: 'xs', md: 'sm' }}>
-                    {new Date(performance.date).toLocaleDateString()} • {performance.venue || 'TBA'}
+                    {formatDay(performance.date)} • {performance.venue || 'TBA'}
                   </Text>
                 </>
               ) : customPerformance || currentPrediction?.customPerformance ? (
@@ -234,9 +239,9 @@ export function Page() {
                     (customPerformance || currentPrediction?.customPerformance)?.date) && (
                     <Text hideBelow="md" color="fg.muted" fontSize={{ base: 'xs', md: 'sm' }}>
                       {(customPerformance || currentPrediction?.customPerformance)?.date &&
-                        new Date(
+                        formatDay(
                           (customPerformance ?? currentPrediction?.customPerformance)?.date ?? ''
-                        ).toLocaleDateString()}
+                        )}
                       {(customPerformance || currentPrediction?.customPerformance)?.venue &&
                         (customPerformance || currentPrediction?.customPerformance)?.date &&
                         ' • '}
@@ -346,6 +351,7 @@ export function Page() {
             </Stack>
           ) : (
             <PredictionBuilder
+              key={session}
               performanceId={currentPerformanceId}
               customPerformance={customPerformance}
               initialPrediction={currentPrediction}

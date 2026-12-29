@@ -7,6 +7,7 @@ import { Text } from '~/components/ui/styled/text';
 import { Input } from '~/components/ui/styled/input';
 import { usePerformanceData } from '~/hooks/setlist-prediction/usePerformanceData';
 import { getFullPerformanceName } from '~/utils/names';
+import { formatDay } from '~/utils/setlist-prediction/day';
 import { matchesEventAlias } from '~/utils/abbreviations';
 import {
   Root as DialogRoot,
@@ -154,7 +155,7 @@ export function NewPredictionDialog({ open, onOpenChange, onCreateNew }: NewPred
                             {getFullPerformanceName(perf)}
                           </Text>
                           <Text color="fg.muted" fontSize="xs">
-                            {new Date(perf.date).toLocaleDateString()} • {perf.venue || 'TBA'}
+                            {formatDay(perf.date)} • {perf.venue || 'TBA'}
                           </Text>
                         </Stack>
                       </Box>

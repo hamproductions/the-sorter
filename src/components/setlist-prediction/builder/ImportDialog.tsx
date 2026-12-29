@@ -23,6 +23,7 @@ import {
 } from '~/hooks/setlist-prediction/usePerformanceData';
 import { SetlistView } from '~/components/setlist-prediction/SetlistView';
 import { getFullPerformanceName } from '~/utils/names';
+import { formatDay } from '~/utils/setlist-prediction/day';
 import { matchesEventAlias } from '~/utils/abbreviations';
 import {
   Root as DialogRoot,
@@ -279,7 +280,7 @@ export function ImportDialog({ open, onOpenChange, onImport, performanceId }: Im
                                 {getFullPerformanceName(perf)}
                               </Text>
                               <Text color="fg.muted" fontSize="xs">
-                                {new Date(perf.date).toLocaleDateString()} • {perf.venue} •{' '}
+                                {formatDay(perf.date)} • {perf.venue} •{' '}
                                 {perf.actualSetlist?.items.filter((i) => i.type === 'song').length}{' '}
                                 songs
                               </Text>

@@ -5,6 +5,7 @@ import type {
   PerformanceSetlist
 } from '~/types/setlist-prediction';
 import { matchesEventAlias } from '~/utils/abbreviations';
+import { isUpcomingDay } from '~/utils/setlist-prediction/day';
 
 // Global caches to prevent re-fetching/re-importing
 let cachedMetadata: Performance[] | null = null;
@@ -184,8 +185,7 @@ export function useFilteredPerformances(filters: PerformanceFilters) {
 
       // Filter by status (use date comparison to handle stale status data)
       if (filters.status.length > 0) {
-        const isUpcoming = new Date(perf.date) >= new Date();
-        const effectiveStatus = isUpcoming ? 'upcoming' : 'completed';
+        const effectiveStatus = isUpcomingDay(perf.date) ? 'upcoming' : 'completed';
         if (!filters.status.includes(effectiveStatus)) return false;
       }
 

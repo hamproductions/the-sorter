@@ -66,7 +66,10 @@ export function ExportShareTools({ prediction, performance }: ExportShareToolsPr
         return;
       }
 
-      const shareUrl = generateShareUrl(prediction, window.location.origin);
+      const shareUrl = generateShareUrl(
+        prediction,
+        `${window.location.origin}${import.meta.env.PUBLIC_ENV__BASE_URL ?? ''}`
+      );
 
       // Copy to clipboard
       await navigator.clipboard.writeText(shareUrl);

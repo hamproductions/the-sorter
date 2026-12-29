@@ -15,6 +15,7 @@ import type { SetlistItem, Performance, SetlistPrediction } from '~/types/setlis
 import { useSongData } from '~/hooks/useSongData';
 import { getSongColor } from '~/utils/song';
 import { getSongName, getFullPerformanceName } from '~/utils/names';
+import { formatDay } from '~/utils/setlist-prediction/day';
 import { useAbbreviations } from '~/hooks/useAbbreviations';
 
 export interface SetlistViewProps {
@@ -97,7 +98,7 @@ export function SetlistView({
           <HStack gap={3} color="fg.muted" fontSize="sm">
             {(() => {
               const date = performance?.date || prediction.customPerformance?.date;
-              return date ? <Text>{new Date(date).toLocaleDateString()}</Text> : null;
+              return date ? <Text>{formatDay(date)}</Text> : null;
             })()}
             {(performance?.venue || prediction.customPerformance?.venue) && (
               <Text>• {performance?.venue || prediction.customPerformance?.venue}</Text>

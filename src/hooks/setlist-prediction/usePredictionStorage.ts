@@ -3,12 +3,15 @@
  */
 
 import { useCallback, useEffect, useState, useMemo } from 'react';
-import type { SetlistPrediction } from '~/types/setlist-prediction';
+import { STORAGE_KEYS, type SetlistPrediction } from '~/types/setlist-prediction';
 import {
   PredictionStorage,
   ActivePredictionStorage,
   SaveSlotStorage
 } from '~/utils/setlist-prediction/storage';
+
+const CHANGED = 'setlist-predictions-changed';
+const announceChange = () => window.dispatchEvent(new Event(CHANGED));
 
 export function usePredictionStorage() {
   const [predictions, setPredictions] = useState<Record<string, SetlistPrediction>>({});
@@ -25,16 +28,29 @@ export function usePredictionStorage() {
     setReady(true);
   }, []);
 
+  // Another list on this page, another tab or the account may change the predictions.
+  // Without this, "Load" offers the version from when the page was opened.
+  useEffect(() => {
+    const reload = () => setPredictions(PredictionStorage.getAll());
+    const reloadStored = (event: Event) => {
+      const { detail } = event as CustomEvent<{ key?: string } | undefined>;
+      if (detail?.key === STORAGE_KEYS.PREDICTIONS) reload();
+    };
+    window.addEventListener(CHANGED, reload);
+    window.addEventListener('sorter-storage', reloadStored);
+    return () => {
+      window.removeEventListener(CHANGED, reload);
+      window.removeEventListener('sorter-storage', reloadStored);
+    };
+  }, []);
+
   const savePrediction = useCallback((prediction: SetlistPrediction) => {
     PredictionStorage.save(prediction);
     if (prediction.performanceId) {
       SaveSlotStorage.addPrediction(prediction.performanceId, prediction.id);
     }
 
-    setPredictions((prev) => ({
-      ...prev,
-      [prediction.id]: prediction
-    }));
+    announceChange();
   }, []);
 
   const getPrediction = useCallback(
@@ -57,10 +73,7 @@ export function usePredictionStorage() {
       PredictionStorage.delete(id);
       SaveSlotStorage.removePrediction(id);
 
-      setPredictions((prev) => {
-        const { [id]: _, ...rest } = prev;
-        return rest;
-      });
+      announceChange();
 
       if (activePredictionId === id) {
         setActivePredictionId(null);
@@ -83,7 +96,7 @@ export function usePredictionStorage() {
     PredictionStorage.clear();
     SaveSlotStorage.clear();
     ActivePredictionStorage.clear();
-    setPredictions({});
+    announceChange();
     setActivePredictionId(null);
   }, []);
 

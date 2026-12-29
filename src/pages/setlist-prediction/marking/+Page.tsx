@@ -17,6 +17,7 @@ import {
   usePerformanceSetlist
 } from '~/hooks/setlist-prediction/usePerformanceData';
 import { getFullPerformanceName } from '~/utils/names';
+import { formatDay } from '~/utils/setlist-prediction/day';
 import { parseActualSetlist, toActualSetlistItems } from '~/utils/setlist-prediction/import';
 import { calculateScore } from '~/utils/setlist-prediction/scoring';
 import type { PerformanceSetlist, SetlistPrediction } from '~/types/setlist-prediction';
@@ -205,8 +206,7 @@ export function Page() {
           </Text>
           {performance && (
             <Text color="fg.muted" fontSize="sm">
-              {getFullPerformanceName(performance)} •{' '}
-              {new Date(performance.date).toLocaleDateString()}
+              {getFullPerformanceName(performance)} • {formatDay(performance.date)}
             </Text>
           )}
         </Box>

@@ -102,12 +102,12 @@ export function decompressPrediction(compressed: string): SetlistPrediction {
         remarks: item.r
       };
 
-      if (item.s) {
+      if (item.t === 'song') {
         // Song item
         return {
           ...baseItem,
           type: 'song',
-          songId: item.s,
+          songId: item.s ?? '',
           isCustomSong: item.cs || false,
           customSongName: item.cn
         } as SongSetlistItem;

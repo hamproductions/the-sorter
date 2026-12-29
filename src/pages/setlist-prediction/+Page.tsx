@@ -21,6 +21,7 @@ import type {
 } from '~/types/setlist-prediction';
 import { LoadPredictionDialog } from '~/components/setlist-prediction/builder/LoadPredictionDialog';
 import { usePredictionStorage } from '~/hooks/setlist-prediction/usePredictionStorage';
+import { formatDay, isUpcomingDay } from '~/utils/setlist-prediction/day';
 
 type SortOption = 'date-asc' | 'date-desc' | 'name-asc' | 'name-desc' | 'upcoming-first';
 
@@ -84,17 +85,13 @@ export function Page() {
       case 'upcoming-first':
         return sorted.sort((a, b) => {
           // Upcoming first, then by date ascending
-          const aDate = new Date(a.date);
-          const bDate = new Date(b.date);
-          const now = new Date();
-
-          const aIsUpcoming = aDate >= now;
-          const bIsUpcoming = bDate >= now;
+          const aIsUpcoming = isUpcomingDay(a.date);
+          const bIsUpcoming = isUpcomingDay(b.date);
 
           if (aIsUpcoming && !bIsUpcoming) return -1;
           if (!aIsUpcoming && bIsUpcoming) return 1;
 
-          return aDate.getTime() - bDate.getTime();
+          return a.date.localeCompare(b.date);
         });
 
       case 'date-asc':
@@ -358,8 +355,7 @@ export function Page() {
                                   : performance.description || 'Performance'}
                               </Text>
                               <Text color="fg.muted" fontSize="xs">
-                                {new Date(performance.date).toLocaleDateString()} •{' '}
-                                {performance.venue || 'TBA'}
+                                {formatDay(performance.date)} • {performance.venue || 'TBA'}
                               </Text>
                             </Stack>
                             {/* Display a load predictions button for performances we find in your local storage have a prediction (could be multiple) */}
