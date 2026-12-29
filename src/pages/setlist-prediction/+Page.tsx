@@ -194,16 +194,11 @@ export function Page() {
         >
           {/* Search */}
           <Box>
-            <Text
-              as="label"
-              htmlFor={searchId}
-              display="block"
-              mb={2}
-              fontSize="sm"
-              fontWeight="medium"
-            >
-              {t('setlistPrediction.search', { defaultValue: 'Search' })}
-            </Text>
+            <label htmlFor={searchId}>
+              <Text as="span" display="block" mb={2} fontSize="sm" fontWeight="medium">
+                {t('setlistPrediction.search', { defaultValue: 'Search' })}
+              </Text>
+            </label>
             <Input
               id={searchId}
               value={filters.search || ''}
@@ -228,16 +223,11 @@ export function Page() {
 
             {/* Sort By */}
             <Box>
-              <Text
-                as="label"
-                htmlFor={sortId}
-                display="block"
-                mb={1}
-                fontSize="xs"
-                fontWeight="medium"
-              >
-                {t('setlistPrediction.sortBy', { defaultValue: 'Sort by' })}
-              </Text>
+              <label htmlFor={sortId}>
+                <Text as="span" display="block" mb={1} fontSize="xs" fontWeight="medium">
+                  {t('setlistPrediction.sortBy', { defaultValue: 'Sort by' })}
+                </Text>
+              </label>
               <select
                 id={sortId}
                 value={sortBy}
