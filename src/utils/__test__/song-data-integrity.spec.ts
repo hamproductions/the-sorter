@@ -132,6 +132,39 @@ describe('Heardle Audio Coverage', () => {
   const songsWithAudio = songInfo.filter((s) => (s as any).wikiAudioUrl);
   const songsWithoutAudio = songInfo.filter((s) => !(s as any).wikiAudioUrl);
 
+  const audioFile = (url: string) => {
+    const path = new URL(url).pathname.split('/revision')[0];
+    return decodeURIComponent(path.split('/').at(-1) ?? '').replaceAll('_', ' ');
+  };
+
+  it('uses distinct recordings and excludes disc dramas and instrumentals', () => {
+    const files = new Map<string, string>();
+    const alternate = /^(?:\d+[. -]+)?Drama [“"]|off[ -]*vocal|instrumental/i;
+    for (const song of songsWithAudio) {
+      const file = audioFile(song.wikiAudioUrl!);
+      expect(file, song.name).not.toMatch(alternate);
+      expect(files.get(file), `${song.name} shares ${file}`).toBeUndefined();
+      files.set(file, song.name);
+    }
+  });
+
+  it.each([
+    ['11', 'Natsuiro Egao de'],
+    ['364', 'Love the Life We Live'],
+    ['581', 'Te・ki・na Music'],
+    ['584', 'Tick-Tack, Tick-Tack'],
+    ['614', 'Best wishes'],
+    ['615', 'Special Holidays'],
+    ['629', 'Koukishin Journey'],
+    ['630', 'Numazu Yassa Yoisa Uta'],
+    ['631', 'BLOOM OF COLORS'],
+    ['885', 'Umbrella'],
+    ['921', 'Sequel']
+  ])('keeps the main recording for song %s', (id, title) => {
+    const song = songInfo.find((s) => s.id === id);
+    expect(song?.wikiAudioUrl && audioFile(song.wikiAudioUrl)).toContain(title);
+  });
+
   it('reports audio coverage stats', () => {
     const coverage = (songsWithAudio.length / songInfo.length) * 100;
     console.log(
