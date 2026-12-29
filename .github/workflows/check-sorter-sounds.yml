@@ -1,0 +1,66 @@
+name: Check guessing game recordings
+
+on:
+  push:
+    branches: ['check/sorter-sounds-2026-12-29']
+
+permissions:
+  contents: read
+
+env:
+  DO_NOT_TRACK: '1'
+  BUN_TELEMETRY_DISABLE: '1'
+  RAYON_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  GOMAXPROCS: '2'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 8
+          persist-credentials: false
+      - uses: ./.github/composite-actions/setup
+      - name: Compare the complete catalog with the original game data
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict'
+          import { execFileSync } from 'node:child_process'
+          import { readFileSync } from 'node:fs'
+          const path = 'data/song-info.json'
+          const before = JSON.parse(execFileSync('git', ['show', '21a7566:' + path], { maxBuffer: 8 * 1024 * 1024 }))
+          const after = JSON.parse(readFileSync(path, 'utf8'))
+          assert.equal(before.length, 928)
+          assert.equal(after.length, before.length)
+          const changed = []
+          const added = []
+          const links = new Set()
+          for (const [i, song] of after.entries()) {
+            const { wikiAudioUrl: old, ...previous } = before[i]
+            const { wikiAudioUrl: url, ...current } = song
+            assert.deepEqual(current, previous)
+            if (url) links.add(url)
+            if (url !== old) (old ? changed : added).push(song.id)
+          }
+          assert.deepEqual(changed.sort(), ['11','581','584','614','615','629','630','631','885','921'])
+          assert.deepEqual(added, ['364'])
+          assert.equal(links.size, 895)
+          console.log({ songs: after.length, changed, added, uniqueLinks: links.size })
+          JS
+      - name: Build
+        if: "!cancelled()"
+        run: PUBLIC_ENV__BASE_URL=/the-sorter bun run ci:build
+      - name: Lint
+        if: "!cancelled()"
+        run: |
+          bunx oxlint src
+          bunx eslint src --concurrency=1
+      - name: Type check
+        if: "!cancelled()"
+        run: bun run type-check
+      - name: Test
+        if: "!cancelled()"
+        run: bunx vitest run --maxWorkers=1 --no-file-parallelism
