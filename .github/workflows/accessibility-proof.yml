@@ -1,0 +1,60 @@
+name: Accessibility proof
+
+on:
+  push:
+    branches: [audit/accessibility-2026-12-29]
+
+permissions:
+  contents: read
+
+env:
+  DO_NOT_TRACK: '1'
+  NODE_OPTIONS: --max-old-space-size=4096
+  UV_THREADPOOL_SIZE: '2'
+  GOMAXPROCS: '2'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/composite-actions/setup
+      - run: bunx oxlint src --threads=1 && bunx eslint src --concurrency=1
+      - run: bun run type-check
+      - run: bunx vitest run --coverage.enabled --maxWorkers=1 --no-file-parallelism
+      - run: PUBLIC_ENV__BASE_URL=/the-sorter/ PUBLIC_ENV__RANKING_API_URL=http://127.0.0.1:9 bun run ci:build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: accessibility-runtime
+          path: dist/client
+          retention-days: 1
+  browser:
+    needs: check
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          name: accessibility-runtime
+          path: dist/client
+      - run: npm install --prefix "$RUNNER_TEMP/browser-qa" --no-save --ignore-scripts --no-audit --no-fund playwright@1.66.1
+      - run: node "$RUNNER_TEMP/browser-qa/node_modules/playwright/cli.js" install webkit chromium
+      - run: node tools/qa/accessibility.mjs
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/browser-qa/node_modules/playwright/index.mjs
+          SORTER_EXPECT_FIXED: '0'
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: accessibility-evidence
+          path: qa-results
+          retention-days: 1
