@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { join } from 'path-browserify';
 import { useTranslation } from 'react-i18next';
 import { decompressFromEncodedURIComponent } from 'lz-string';
 import { Link } from '~/components/ui/link';
@@ -77,7 +78,7 @@ export function Page() {
     const p = addSongPresetParams(new URLSearchParams(), filters);
     addSongPerformanceParams(p, displayPerformanceMeta);
     if (guessResults) p.append('heardle', 'true');
-    return `/songs?${p.toString()}`;
+    return join(import.meta.env.BASE_URL, `/songs?${p.toString()}`);
   };
 
   return (

@@ -1,4 +1,5 @@
 import { Suspense, lazy } from 'react';
+import { join } from 'path-browserify';
 import { useTranslation } from 'react-i18next';
 import { decompressFromEncodedURIComponent } from 'lz-string';
 import { Link } from '../../components/ui/link';
@@ -71,7 +72,7 @@ export function Page() {
   const getShareUrl = () => {
     const params = new URLSearchParams();
     addPresetParams(params, filters, seiyuu);
-    return `/?${params.toString()}`;
+    return join(import.meta.env.BASE_URL, `/?${params.toString()}`);
   };
 
   return (

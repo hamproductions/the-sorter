@@ -251,7 +251,7 @@ export function parseActualSetlist(text: string): ActualSetlistData {
     }
 
     // Match special items: "[MC①]" or "MC①"
-    if (trimmed.startsWith('[') || /^MC|VTR|幕間|Encore/i.test(trimmed)) {
+    if (trimmed.startsWith('[') || /^MC|VTR|幕間|Encore|アンコール/i.test(trimmed)) {
       items.push({
         type: inferItemType(trimmed),
         title: trimmed.replace(/[[\]]/g, '')

@@ -93,6 +93,25 @@ describe('Home Page', () => {
         expect(queryByRole('dialog')).toBeNull();
       });
 
+      it('a shared link asks first when a sort is running, also when a link in the app opens it', async () => {
+        const [{ findByText, unmount }, user] = await render(<Page />);
+        await user.click(await findByText('Cerise Bouquet', {}, { timeout: 2000 }));
+        await user.click(await findByText('Start'));
+        await findByText('Tie');
+        const filters = localStorage.getItem('filters');
+        const running = localStorage.getItem('sort-state');
+        unmount();
+
+        Object.assign(window, { location: new URL('http://localhost/?units=3&seiyuu=true') });
+        const [{ findByRole }] = await render(<Page />);
+        expect(await findByRole('dialog')).toBeInTheDocument();
+        expect(running).toBeTruthy();
+        expect(localStorage.getItem('sort-state')).toBe(running);
+        expect(localStorage.getItem('filters')).toBe(filters);
+        expect(localStorage.getItem('seiyuu-mode')).not.toBe('true');
+        expect(window.location.search).toBe('?units=3&seiyuu=true');
+      });
+
       it('seiyuu mode selection', async () => {
         const [{ findByText, findByLabelText }, user] = await render(<Page />);
         await user.click(await findByLabelText('A・ZU・NA'));

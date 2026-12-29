@@ -133,6 +133,10 @@ describe('import utilities', () => {
       expect(parseActualSetlist(line).items).toMatchObject([{ type: 'song', songId }]);
     });
 
+    it.each(['ENCORE', 'アンコール'])('reads "%s" as a part, not as a song', (line) => {
+      expect(parseActualSetlist(line).items).toMatchObject([{ type: 'other', title: line }]);
+    });
+
     it('leaves names alone that begin with a number', () => {
       const named = songs.filter(
         ({ name }) => /^\d/.test(name) && songs.filter((song) => song.name === name).length === 1

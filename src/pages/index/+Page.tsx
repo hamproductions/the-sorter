@@ -14,6 +14,7 @@ import { Switch } from '../../components/ui/switch';
 import { Text } from '../../components/ui/text';
 import { useClipboard } from '~/hooks/useClipboard';
 import { useHydrated } from '~/hooks/useHydrated';
+import { LocalStorage } from '~/hooks/useLocalStorage';
 import { useData } from '../../hooks/useData';
 import { useSortData } from '../../hooks/useSortData';
 import type { Character } from '../../types';
@@ -192,8 +193,8 @@ export function Page() {
   };
 
   useEffect(() => {
-    // A running sort is only known after the first pass in the browser.
-    if (!isClient) return;
+    // A running sort is only known after the first pass, also when a link inside the app opened this page.
+    if (!isClient || (!state && new LocalStorage('sort-state').value)) return;
     const params = new URLSearchParams(location.search);
     const urlSeiyuu = params.get('seiyuu');
     const hasFilterParams = hasPresetFilter(params);

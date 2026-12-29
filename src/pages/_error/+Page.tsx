@@ -1,3 +1,4 @@
+import { join } from 'path-browserify';
 import { Center, Stack } from 'styled-system/jsx';
 import { Link } from '~/components/ui/link';
 import { Text } from '~/components/ui/text';
@@ -14,7 +15,7 @@ function Page() {
     <Center w="100vw" h="100vh">
       <Stack>
         <Text>Something went wrong lah, you shouldn't be here.</Text>
-        <Link href="/">Go Back</Link>
+        <Link href={join(import.meta.env.BASE_URL, '/')}>Go Back</Link>
       </Stack>
     </Center>
   );
